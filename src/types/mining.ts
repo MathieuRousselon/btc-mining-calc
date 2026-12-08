@@ -1,0 +1,82 @@
+export type CoinId = 'BTC' | 'KAS' | 'ALPH' | 'LTC' | 'XMR' | 'ZEC' | 'ETC' | 'RVN' | 'ERG';
+export type TariffType = 'residential' | 'industrial';
+
+export interface CoinConfig {
+  id: CoinId;
+  name: string;
+  symbol: string;
+  algorithm: string;
+  hardwareType: 'ASIC' | 'CPU' | 'GPU';
+  hashrateUnit: 'TH/s' | 'GH/s' | 'MH/s' | 'kH/s' | 'kSol/s';
+  unitMultiplier: number;
+  calcMode: 'difficulty' | 'networkHashrate';
+  difficultyFactor: number;
+  blockReward: number;
+  defaultDifficulty: number;
+  defaultNetworkHashrate: number;
+  defaultPriceUSD: number;
+}
+
+export interface AsicMiner {
+  id: string;
+  coin: CoinId;
+  name: string;
+  manufacturer: string;
+  hashrate: number;
+  powerWatts: number;
+  priceUSD: number;
+  affiliateUrl: string;
+}
+
+export interface CountryData {
+  code: string;
+  name: string;
+  residentialKwhUSD: number;
+  industrialKwhUSD: number;
+  legalStatus: 'legal' | 'restricted' | 'banned';
+  notes: string;
+}
+
+export interface NetworkData {
+  btcPriceUSD: number;
+  btcPriceEUR: number;
+  difficulty: number;
+  networkHashrateEH: number;
+  difficultyChangePercent: number;
+  remainingBlocks: number;
+  blockReward: number;
+  updatedAt: string;
+  prices: Record<CoinId, number>;
+  dogePriceUSD: number;
+  difficulties: Record<CoinId, number>;
+  dogeDifficulty: number;
+  networkHashrates: Partial<Record<CoinId, number>>;
+  blockRewards: Record<CoinId, number>;
+  liveStatus: Record<CoinId, boolean>;
+}
+
+export interface SimulationOptions {
+  poolFeePercent: number;
+  isSoloMining: boolean;
+  useHeatRecovery: boolean;
+  heatingOffsetPercent: number;
+  customHardwarePriceUSD?: number;
+}
+
+export interface CalculationResult {
+  dailyCoins: number;
+  dailySecondaryCoins?: number;
+  dailyRevenueUSD: number;
+  dailyPowerCostUSD: number;
+  effectiveDailyPowerCostUSD: number;
+  dailyProfitUSD: number;
+  monthlyProfitUSD: number;
+  yearlyProfitUSD: number;
+  totalHardwareCostUSD: number;
+  netProfitAfter1YearUSD: number; // Gain sur 365j MOINS le prix d'achat de la machine
+  roiDays: number | null;
+  isProfitable: boolean;
+  breakEvenKwhUSD: number;
+  breakEvenCoinPriceUSD: number;
+  soloBlockDays: number | null;
+}

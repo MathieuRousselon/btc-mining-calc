@@ -1,0 +1,132 @@
+[
+  {
+    "id": "antminer-s21-xp",
+    "coin": "BTC",
+    "name": "Antminer S21 XP (270 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 270,
+    "powerWatts": 3645,
+    "priceUSD": 6200,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-xp-270th"
+  },
+  {
+    "id": "antminer-s21",
+    "coin": "BTC",
+    "name": "Antminer S21 (200 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 200,
+    "powerWatts": 3500,
+    "priceUSD": 4200,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-200th"
+  },
+  {
+    "id": "bitaxe-gamma",
+    "coin": "BTC",
+    "name": "Bitaxe Gamma (1.2 TH/s - Silencieux)",
+    "manufacturer": "Open Source",
+    "hashrate": 1.2,
+    "powerWatts": 18,
+    "priceUSD": 170,
+    "affiliateUrl": "https://www.amazon.fr/s?k=Bitaxe+Gamma+601"
+  },
+  {
+    "id": "antminer-ks5-pro",
+    "coin": "KAS",
+    "name": "Antminer KS5 Pro (21 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 21,
+    "powerWatts": 3150,
+    "priceUSD": 3800,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-ks5-pro-21th"
+  },
+  {
+    "id": "iceriver-ks0-ultra",
+    "coin": "KAS",
+    "name": "IceRiver KS0 Ultra (400 GH/s - Bureau)",
+    "manufacturer": "IceRiver",
+    "hashrate": 0.4,
+    "powerWatts": 100,
+    "priceUSD": 220,
+    "affiliateUrl": "https://www.amazon.fr/s?k=IceRiver+KS0+Ultra"
+  },
+  {
+    "id": "antminer-al1-pro",
+    "coin": "ALPH",
+    "name": "Antminer AL1 Pro (16.6 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 16.6,
+    "powerWatts": 3730,
+    "priceUSD": 4900,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-al1-pro-16-6th"
+  },
+  {
+    "id": "goldshell-al-box-3",
+    "coin": "ALPH",
+    "name": "Goldshell AL-BOX III (1.25 TH/s - Maison)",
+    "manufacturer": "Goldshell",
+    "hashrate": 1.25,
+    "powerWatts": 600,
+    "priceUSD": 1100,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/goldshell/al-box-iii"
+  },
+  {
+    "id": "antminer-l9",
+    "coin": "LTC",
+    "name": "Antminer L9 (16 GH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 16,
+    "powerWatts": 3360,
+    "priceUSD": 5600,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-l9-16gh"
+  },
+  {
+    "id": "ryzen-9-7950x",
+    "coin": "XMR",
+    "name": "Rig CPU Ryzen 9 7950X (22 kH/s)",
+    "manufacturer": "AMD Custom",
+    "hashrate": 22,
+    "powerWatts": 170,
+    "priceUSD": 850,
+    "affiliateUrl": "https://www.amazon.fr/s?k=AMD+Ryzen+9+7950X"
+  },
+  {
+    "id": "antminer-z15-pro",
+    "coin": "ZEC",
+    "name": "Antminer Z15 Pro (840 kSol/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 840,
+    "powerWatts": 2780,
+    "priceUSD": 3200,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-z15-pro"
+  },
+  {
+    "id": "jasminer-x16-q",
+    "coin": "ETC",
+    "name": "Jasminer X16-Q (1.95 GH/s - Silencieux)",
+    "manufacturer": "Jasminer",
+    "hashrate": 1.95,
+    "powerWatts": 620,
+    "priceUSD": 1850,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/jasminer/x16-q"
+  },
+  {
+    "id": "rig-6x-rtx4070-rvn",
+    "coin": "RVN",
+    "name": "Rig 6x NVIDIA RTX 4070 (210 MH/s)",
+    "manufacturer": "GPU Custom",
+    "hashrate": 210,
+    "powerWatts": 960,
+    "priceUSD": 3900,
+    "affiliateUrl": "https://www.amazon.fr/s?k=RTX+4070"
+  },
+  {
+    "id": "rig-6x-rtx4070-erg",
+    "coin": "ERG",
+    "name": "Rig 6x NVIDIA RTX 4070 (780 MH/s)",
+    "manufacturer": "GPU Custom",
+    "hashrate": 780,
+    "powerWatts": 840,
+    "priceUSD": 3900,
+    "affiliateUrl": "https://www.amazon.fr/s?k=RTX+4070"
+  }
+]

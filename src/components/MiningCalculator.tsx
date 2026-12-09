@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AsicMiner, CoinId, CountryData, NetworkData, TariffType } from '@/types/mining';
 import { COINS } from '@/data/coins';
 import { calculateMiningProfitability } from '@/lib/calculator';
+import { AFFILIATE_CONFIG, formatAffiliateUrl } from '@/config/affiliates';
 import WorldMap from '@/components/WorldMap';
 
 interface Props {
@@ -13,7 +14,6 @@ interface Props {
   network: NetworkData;
 }
 
-// Formate les grands nombres en unités lisibles exactes (ex: 3,14 T, 14,13 P, 113,74 M)
 function formatCompactExact(value: number, suffix = ''): string {
   if (!value || value <= 0) return '0';
   const units = [
@@ -49,15 +49,27 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   const [selectedAsicId, setSelectedAsicId] = useState<string>(availableAsics[0].id);
   const [customHardwarePrice, setCustomHardwarePrice] = useState<number>(availableAsics[0].priceUSD);
 
-  // Options avancées
   const [poolFeePercent, setPoolFeePercent] = useState<number>(1.5);
   const [isSoloMining, setIsSoloMining] = useState<boolean>(false);
   const [useHeatRecovery, setUseHeatRecovery] = useState<boolean>(false);
   const [showHeatGuide, setShowHeatGuide] = useState<boolean>(false);
 
-  // Données temps réel
   const [liveNetwork, setLiveNetwork] = useState<NetworkData>(network);
   const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
+
+  // Taux de conversion USD -> EUR basé sur le flux Mempool.space
+  const usdToEur = useMemo(() => {
+    if (network.btcPriceUSD > 0 && network.btcPriceEUR > 0) {
+      return network.btcPriceEUR / network.btcPriceUSD;
+    }
+    return 0.92;
+  }, [network.btcPriceUSD, network.btcPriceEUR]);
+
+  const toEur = (usdAmount: number, decimals = 2) => {
+    const val = usdAmount * usdToEur;
+    const sign = val > 0 ? '+' : '';
+    return `${sign}${val.toFixed(decimals).replace('.', ',')} €`;
+  };
 
   const handleCoinChange = (coin: CoinId) => {
     setSelectedCoin(coin);
@@ -234,7 +246,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
         })}
       </div>
 
-      {/* Bandeau données réseau au format exact 3,14 T / P / M */}
+      {/* Bandeau données réseau au format exact */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-900 text-white p-4 rounded-xl text-sm">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -248,6 +260,9 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           </div>
           <div className="font-mono font-bold text-amber-400 text-sm md:text-base">
             ${liveNetwork.prices[selectedCoin]}
+            <span className="ml-1.5 text-xs font-normal text-slate-300">
+              ({(liveNetwork.prices[selectedCoin] * usdToEur).toFixed(2).replace('.', ',')} €)
+            </span>
             {selectedCoin === 'LTC' && (
               <span className="block text-xs font-normal text-slate-300">
                 + DOGE ${liveNetwork.dogePriceUSD}
@@ -352,7 +367,9 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           <div>
             <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
               <span>Coût électricité personnalisé</span>
-              <span className="font-mono font-bold text-blue-600">${customKwhPrice} / kWh</span>
+              <span className="font-mono font-bold text-blue-600">
+                ${customKwhPrice} ({(customKwhPrice * usdToEur).toFixed(3).replace('.', ',')} €) / kWh
+              </span>
             </div>
             <input
               type="range"
@@ -466,7 +483,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               </div>
 
               {showHeatGuide && (
-                <div className="p-3.5 bg-amber-50/90 border border-amber-200 rounded-xl text-xs text-slate-700 space-y-2 leading-relaxed">
+                <div className="p-3.5 bg-amber-50/90 border border-amber-200 rounded-xl text-xs text-slate-700 space-y-2.5 leading-relaxed">
                   <div className="font-bold text-amber-950">
                     Principe : 1 000 W d&apos;ASIC = 1 000 W de chauffage électrique gratuit
                   </div>
@@ -493,6 +510,32 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                       plaques pour chauffer un ballon d&apos;eau sanitaire ou plancher chauffant.
                     </li>
                   </ul>
+                  <div className="pt-2 border-t border-amber-200/80 flex flex-wrap gap-2">
+                    <a
+                      href={formatAffiliateUrl(AFFILIATE_CONFIG.wattmeterUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
+                    >
+                      Prise wattmètre 16A →
+                    </a>
+                    <a
+                      href={formatAffiliateUrl(AFFILIATE_CONFIG.insulatedDuctUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
+                    >
+                      Gaine isolée 150mm →
+                    </a>
+                    <a
+                      href={formatAffiliateUrl(AFFILIATE_CONFIG.extractorFanUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
+                    >
+                      Extracteur silencieux →
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
@@ -540,12 +583,15 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               </div>
             )}
 
-            {/* Encadré Amortissement Matériel (Prix d'achat pris en compte) */}
+            {/* Encadré Amortissement Matériel */}
             <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-2 text-xs mb-4">
               <div className="flex justify-between items-center">
                 <span className="text-slate-600">Investissement matériel ({quantity}x) :</span>
                 <span className="font-mono font-bold text-slate-900 text-sm">
                   -${result.totalHardwareCostUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  <span className="ml-1 text-xs font-normal text-slate-500">
+                    ({toEur(-result.totalHardwareCostUSD, 0)})
+                  </span>
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -571,6 +617,9 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 >
                   {result.netProfitAfter1YearUSD >= 0 ? '+' : ''}$
                   {result.netProfitAfter1YearUSD.toFixed(2)}
+                  <span className="ml-1 text-xs font-normal opacity-80">
+                    ({toEur(result.netProfitAfter1YearUSD, 0)})
+                  </span>
                 </span>
               </div>
             </div>
@@ -590,7 +639,10 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <div className="flex justify-between border-b border-slate-200 pb-2 text-sm">
                 <span className="text-slate-600">Revenu brut / jour</span>
                 <span className="font-mono font-bold text-slate-900">
-                  +${result.dailyRevenueUSD.toFixed(4)}
+                  +${result.dailyRevenueUSD.toFixed(2)}
+                  <span className="ml-1.5 text-xs font-normal text-slate-500">
+                    ({toEur(result.dailyRevenueUSD)})
+                  </span>
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-200 pb-2 text-sm">
@@ -598,18 +650,24 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   Coût électricité / jour {useHeatRecovery ? '(net chauffage)' : ''}
                 </span>
                 <span className="font-mono font-bold text-rose-600">
-                  -${result.effectiveDailyPowerCostUSD.toFixed(4)}
+                  -${result.effectiveDailyPowerCostUSD.toFixed(2)}
+                  <span className="ml-1.5 text-xs font-normal text-rose-500/80">
+                    ({toEur(-result.effectiveDailyPowerCostUSD)})
+                  </span>
                 </span>
               </div>
               <div className="flex justify-between pt-1 text-base">
-                <span className="font-bold text-slate-800">Cashflow net / mois (hors achat)</span>
+                <span className="font-bold text-slate-800">Cashflow net / mois</span>
                 <span
                   className={`font-mono font-extrabold ${
                     result.isProfitable ? 'text-emerald-700' : 'text-rose-700'
                   }`}
                 >
                   {result.monthlyProfitUSD >= 0 ? '+' : ''}
-                  ${result.monthlyProfitUSD.toFixed(4)}
+                  ${result.monthlyProfitUSD.toFixed(2)}
+                  <span className="block text-right text-xs font-semibold opacity-85">
+                    ({toEur(result.monthlyProfitUSD)} / mois)
+                  </span>
                 </span>
               </div>
 
@@ -621,34 +679,39 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 <div className="flex justify-between text-slate-600">
                   <span>Tarif élec. max rentable :</span>
                   <span className="font-mono font-bold text-slate-900">
-                    ${result.breakEvenKwhUSD.toFixed(5)} / kWh
+                    ${result.breakEvenKwhUSD.toFixed(4)} ({(result.breakEvenKwhUSD * usdToEur).toFixed(4).replace('.', ',')} €) / kWh
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Cours {coinConfig.symbol} min rentable :</span>
                   <span className="font-mono font-bold text-slate-900">
-                    ${result.breakEvenCoinPriceUSD.toFixed(4)}
+                    ${result.breakEvenCoinPriceUSD.toFixed(2)} ({(result.breakEvenCoinPriceUSD * usdToEur).toFixed(2).replace('.', ',')} €)
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-200">
-            {result.isProfitable ? (
+          <div className="mt-6 pt-4 border-t border-slate-200 space-y-2.5">
+            <a
+              href={formatAffiliateUrl(selectedAsic.affiliateUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full text-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition"
+            >
+              Voir le prix & revendeurs ({selectedAsic.name}) →
+            </a>
+
+            {!result.isProfitable && (
               <a
-                href={selectedAsic.affiliateUrl}
+                href={formatAffiliateUrl(AFFILIATE_CONFIG.paraguayHostingUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full text-center bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition"
+                className="block text-center text-xs text-slate-700 hover:text-slate-950 bg-white hover:bg-slate-50 p-3 rounded-xl border border-slate-300 transition"
               >
-                Voir la fiche technique ({selectedAsic.name}) →
-              </a>
-            ) : (
-              <div className="text-center text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200">
                 Trop cher chez vous ? Hébergez cette machine au{' '}
-                <strong>Paraguay ($0.042/kWh)</strong> pour passer en positif.
-              </div>
+                <strong>Paraguay (tarif ferme : $0.042/kWh)</strong> →
+              </a>
             )}
           </div>
         </div>
@@ -702,7 +765,10 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                         sim.isProfitable ? 'text-emerald-600' : 'text-rose-600'
                       }`}
                     >
-                      {sim.monthlyProfitUSD >= 0 ? '+' : ''}${sim.monthlyProfitUSD.toFixed(4)}
+                      {sim.monthlyProfitUSD >= 0 ? '+' : ''}${sim.monthlyProfitUSD.toFixed(2)}{' '}
+                      <span className="text-xs font-normal opacity-80">
+                        ({toEur(sim.monthlyProfitUSD)})
+                      </span>
                     </td>
                     <td className="p-4 font-mono text-xs text-slate-700">
                       {sim.roiDays ? `${sim.roiDays} jours` : 'Jamais'}

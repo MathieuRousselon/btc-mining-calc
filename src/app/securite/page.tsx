@@ -1,30 +1,25 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import SecurityChecklist from '@/components/SecurityChecklist';
+import { AFFILIATE_CONFIG } from '@/config/affiliates';
 
 export const metadata: Metadata = {
   title: 'Cybersécurité & Algorithmes PoW — Architecture et Cryptographie du Minage',
   description:
-    'Guide technique sur la sécurisation réseau des fermes de minage (VLAN, Stratum V2, Hardware Wallets) et les 9 algorithmes Proof of Work (SHA-256, kHeavyHash, Blake3, Scrypt, RandomX, Equihash).',
+    'Guide technique sur la sécurisation réseau des fermes de minage (VLAN, Stratum V2, Hardware Wallets) et les 9 algorithmes Proof of Work.',
 };
 
 export default function SecurityAndCryptoPage() {
   return (
-    <main className="min-h-screen bg-slate-100 py-10 px-6">
+    <main className="py-10 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto space-y-8">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="text-sm font-bold text-blue-600 hover:underline">
-            ← Retour au simulateur
-          </Link>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Cybersécurité & Cryptographie
-          </span>
-        </div>
-
         {/* En-tête */}
-        <div className="bg-slate-900 text-white p-8 rounded-2xl shadow-sm space-y-3">
+        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white p-8 rounded-3xl shadow-sm border border-slate-800 space-y-3">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+            Cybersécurité &amp; Cryptographie
+          </div>
           <h1 className="text-2xl md:text-3xl font-extrabold">
-            Cybersécurité & Algorithmes de Preuve de Travail
+            Cybersécurité &amp; Algorithmes de Preuve de Travail
           </h1>
           <p className="text-slate-300 text-sm leading-relaxed max-w-3xl">
             Une installation de minage fonctionne 24h/24 sur votre réseau local et manipule des flux financiers irréversibles. Voici les standards d&apos;isolation réseau, de protection cryptographique des flux Stratum et les spécificités mathématiques des 9 algorithmes intégrés au simulateur.
@@ -35,37 +30,47 @@ export default function SecurityAndCryptoPage() {
         <SecurityChecklist />
 
         {/* Section 1 : Architecture & Défense Réseau */}
-        <section className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-          <h2 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">
+        <section className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-6">
+          <h2 className="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">
             1. Architecture réseau et surfaces d&apos;attaque
           </h2>
 
           <div className="grid md:grid-cols-2 gap-6 text-sm">
-            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
               <h3 className="font-bold text-slate-900">Segmentation par VLAN et pare-feu</h3>
               <p className="text-slate-600 text-xs leading-relaxed">
                 Les contrôleurs d&apos;ASICs embarquent des noyaux Linux anciens et des interfaces web peu durcies. Placez-les sur un <strong>VLAN dédié</strong> avec une règle pare-feu bloquant tout routage vers votre réseau domestique (plages privées <code className="bg-slate-200 px-1 rounded">192.168.0.0/16</code>, <code className="bg-slate-200 px-1 rounded">10.0.0.0/8</code>) et n&apos;autorisant que les ports sortants des pools.
               </p>
             </div>
 
-            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-              <h3 className="font-bold text-slate-900">Stratum V1 vs Stratum V2 (MitM)</h3>
-              <p className="text-slate-600 text-xs leading-relaxed">
-                <strong>Stratum V1</strong> envoie les identifiants de worker en JSON non chiffré sur TCP : un attaquant sur le réseau local ou chez le FAI peut altérer les paquets pour détourner silencieusement une partie de votre hashrate. <strong>Stratum V2</strong> introduit un chiffrement authentifié (protocole Noise AEAD) et permet aux mineurs de sélectionner eux-mêmes leurs transactions.
-              </p>
+            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 flex flex-col justify-between">
+              <div className="space-y-2">
+                <h3 className="font-bold text-slate-900">Stratum V1 vs Stratum V2 (MitM)</h3>
+                <p className="text-slate-600 text-xs leading-relaxed">
+                  <strong>Stratum V1</strong> envoie les identifiants de worker en JSON non chiffré sur TCP : un attaquant sur le réseau local ou chez le FAI peut altérer les paquets pour détourner silencieusement une partie de votre hashrate. <strong>Stratum V2</strong> introduit un chiffrement authentifié (protocole Noise AEAD).
+                </p>
+              </div>
+              <div className="pt-2">
+                <Link
+                  href="/pools"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900"
+                >
+                  Découvrir nos futures pools natives Stratum V2 →
+                </Link>
+              </div>
             </div>
 
-            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
               <h3 className="font-bold text-slate-900">Intégrité des firmwares et DevFee caché</h3>
               <p className="text-slate-600 text-xs leading-relaxed">
                 Des firmwares modifiés circulent avec des malwares qui détournent 2 % à 5 % de puissance de calcul ou bloquent l&apos;accès SSH. Téléchargez uniquement depuis les dépôts officiels et vérifiez l&apos;empreinte <strong>SHA-256</strong> avant tout flashage sur carte SD.
               </p>
             </div>
 
-            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
               <h3 className="font-bold text-slate-900">Gestion des UTXO et Self-Custody</h3>
               <p className="text-slate-600 text-xs leading-relaxed">
-                Recevoir des paiements quotidiens sur une plateforme d&apos;échange expose vos fonds au gel de compte et aux conditions de l&apos;intermédiaire. Configurez un seuil de paiement raisonnable vers une adresse générée par un <strong>portefeuille matériel hors-ligne</strong> pour éviter l&apos;accumulation de micro-UTXO coûteux à dépenser.
+                Recevoir des paiements quotidiens sur une plateforme d&apos;échange expose vos fonds au gel de compte et aux conditions de l&apos;intermédiaire. Configurez un seuil de paiement raisonnable vers une adresse générée par un <strong>portefeuille matériel hors-ligne</strong>.
               </p>
             </div>
           </div>
@@ -82,18 +87,18 @@ export default function SecurityAndCryptoPage() {
             </div>
             <div className="flex gap-3">
               <a
-                href="https://shop.ledger.com"
+                href={AFFILIATE_CONFIG.ledgerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition"
+                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition"
               >
                 Découvrir Ledger →
               </a>
               <a
-                href="https://trezor.io"
+                href={AFFILIATE_CONFIG.trezorUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-xs font-bold rounded-lg transition"
+                className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-xs font-bold rounded-xl transition"
               >
                 Découvrir Trezor →
               </a>
@@ -102,8 +107,8 @@ export default function SecurityAndCryptoPage() {
         </section>
 
         {/* Section 2 : Référentiel Cryptographique des 9 Algorithmes */}
-        <section className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-          <h2 className="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">
+        <section className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-6">
+          <h2 className="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">
             2. Référentiel cryptographique des 9 algorithmes du simulateur
           </h2>
 

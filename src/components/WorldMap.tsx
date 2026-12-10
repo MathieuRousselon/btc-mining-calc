@@ -34,6 +34,7 @@ export default function WorldMap({
   onSelectCountry,
 }: Props) {
   const [hoveredCountry, setHoveredCountry] = useState<{
+    code: string;
     name: string;
     profit: number;
     kwh: number;
@@ -48,7 +49,7 @@ export default function WorldMap({
     return featureCollection.features;
   }, []);
 
-  const projection = useMemo(() => geoNaturalEarth1().scale(145).translate([400, 200]), []);
+  const projection = useMemo(() => geoNaturalEarth1().scale(148).translate([400, 198]), []);
   const pathGenerator = useMemo(() => geoPath().projection(projection), [projection]);
 
   const dataByCode = useMemo(() => {
@@ -67,15 +68,21 @@ export default function WorldMap({
   }, [countries, selectedAsic, network, tariffType]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm relative">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-2">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-slate-800 text-sm">
-            Carte mondiale ({tariffType === 'industrial' ? 'Tarif Industriel' : 'Tarif Résidentiel'})
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs relative overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-bold text-slate-900 text-sm">
+            Carte mondiale de rentabilité
           </span>
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+            {tariffType === 'industrial' ? 'Tarif Industriel' : 'Tarif Résidentiel'}
+          </span>
+
           {hoveredCountry && (
-            <span className="text-xs bg-slate-900 text-white px-2.5 py-1 rounded-md">
-              {hoveredCountry.name} (${hoveredCountry.kwh}/kWh) :{' '}
+            <span className="text-xs bg-slate-900 text-white px-3 py-1 rounded-lg shadow-xs flex items-center gap-1.5">
+              <span className="font-mono text-amber-400 font-bold">{hoveredCountry.code}</span>
+              <span>{hoveredCountry.name}</span>
+              <span className="text-slate-400">(${hoveredCountry.kwh}/kWh) :</span>
               <strong
                 className={hoveredCountry.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}
               >
@@ -85,54 +92,57 @@ export default function WorldMap({
           )}
         </div>
 
-        <div className="flex gap-4 text-xs text-slate-600">
+        <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> Rentable
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Rentable
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-rose-500 inline-block" /> Déficitaire
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Déficitaire
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-slate-200 inline-block" /> Non référencé
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block" /> Non référencé
           </span>
         </div>
       </div>
 
-      <svg viewBox="0 0 800 400" className="w-full h-auto">
-        {geographies.map((geo, idx) => {
-          const alpha2 = ISO_NUMERIC_TO_ALPHA2[String(geo.id)];
-          const info = alpha2 ? dataByCode[alpha2] : undefined;
-          const isSelected = alpha2 === selectedCode;
+      <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-1">
+        <svg viewBox="0 0 800 390" className="w-full h-auto">
+          {geographies.map((geo, idx) => {
+            const alpha2 = ISO_NUMERIC_TO_ALPHA2[String(geo.id)];
+            const info = alpha2 ? dataByCode[alpha2] : undefined;
+            const isSelected = alpha2 === selectedCode;
 
-          let fillColor = '#e2e8f0';
-          if (info) {
-            fillColor = info.isProfitable ? '#10b981' : '#f43f5e';
-          }
+            let fillColor = '#e2e8f0';
+            if (info) {
+              fillColor = info.isProfitable ? '#10b981' : '#f43f5e';
+            }
 
-          return (
-            <path
-              key={geo.id || idx}
-              d={pathGenerator(geo) || ''}
-              fill={fillColor}
-              stroke={isSelected ? '#0f172a' : '#ffffff'}
-              strokeWidth={isSelected ? 1.5 : 0.5}
-              onMouseEnter={() =>
-                info &&
-                setHoveredCountry({
-                  name: info.country.name,
-                  profit: info.profit,
-                  kwh: info.kwh,
-                })
-              }
-              onMouseLeave={() => setHoveredCountry(null)}
-              onClick={() => info && onSelectCountry(alpha2)}
-              className={`transition-opacity ${
-                info ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
-              }`}
-            />
-          );
-        })}
-      </svg>
+            return (
+              <path
+                key={geo.id || idx}
+                d={pathGenerator(geo) || ''}
+                fill={fillColor}
+                stroke={isSelected ? '#0f172a' : '#ffffff'}
+                strokeWidth={isSelected ? 1.75 : 0.6}
+                onMouseEnter={() =>
+                  info &&
+                  setHoveredCountry({
+                    code: alpha2,
+                    name: info.country.name,
+                    profit: info.profit,
+                    kwh: info.kwh,
+                  })
+                }
+                onMouseLeave={() => setHoveredCountry(null)}
+                onClick={() => info && onSelectCountry(alpha2)}
+                className={`transition-all duration-150 ${
+                  info ? 'cursor-pointer hover:opacity-85' : 'cursor-default'
+                }`}
+              />
+            );
+          })}
+        </svg>
+      </div>
     </div>
   );
 }

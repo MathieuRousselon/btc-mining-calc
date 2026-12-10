@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import TelemetryTracker from '@/components/TelemetryTracker';
 import './globals.css';
 
 const geistSans = Geist({
@@ -13,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'BTC Mining Map — Calculateur de rentabilité du minage Bitcoin par pays',
+  title: 'HashAtlas — Simulateur de Minage Crypto & Pools 0 % Frais Stratum V2',
   description:
-    'Comparez la rentabilité du minage de Bitcoin selon le coût de l’électricité dans chaque pays avec les données réseau en temps réel.',
+    'Simulez la rentabilité du minage sur 9 cryptomonnaies Proof-of-Work par pays en temps réel, auditez votre sécurité réseau et préparez votre connexion à nos pools 0 % de frais.',
 };
 
 export default function RootLayout({
@@ -25,8 +28,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900`}
+      >
+        <TelemetryTracker />
+        <Navbar />
+        <div className="flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );

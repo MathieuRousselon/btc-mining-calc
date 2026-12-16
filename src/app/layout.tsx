@@ -18,7 +18,6 @@ const geistMono = Geist_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://btc-mining-calc.vercel.app';
 
 export const metadata: Metadata = {
-<<<<<<< HEAD
   metadataBase: new URL(siteUrl),
   title: {
     default: 'HashAtlas — Simulateur Rentabilité Minage Crypto & Pools 0 % Frais',
@@ -67,11 +66,6 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
-=======
-  title: 'HashAtlas — Simulateur de Minage Crypto & Pools 0 % Frais Stratum V2',
-  description:
-    'Simulez la rentabilité du minage sur 9 cryptomonnaies Proof-of-Work par pays en temps réel, auditez votre sécurité réseau et préparez votre connexion à nos pools 0 % de frais.',
->>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
 };
 
 export default function RootLayout({

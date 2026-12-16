@@ -1,32 +1,1402 @@
 [
-  { "code": "FR", "name": "France", "residentialKwhUSD": 0.27, "industrialKwhUSD": 0.14, "legalStatus": "legal", "notes": "Tarif résidentiel élevé (EDF). Tarif industriel ou surplus solaire requis pour approcher l'équilibre." },
-  { "code": "DE", "name": "Allemagne", "residentialKwhUSD": 0.40, "industrialKwhUSD": 0.19, "legalStatus": "legal", "notes": "Tarifs électriques parmi les plus élevés d'Europe, même pour les entreprises." },
-  { "code": "ES", "name": "Espagne", "residentialKwhUSD": 0.24, "industrialKwhUSD": 0.12, "legalStatus": "legal", "notes": "Coût réseau élevé, mais fort potentiel en autoconsommation photovoltaïque." },
-  { "code": "IT", "name": "Italie", "residentialKwhUSD": 0.31, "industrialKwhUSD": 0.17, "legalStatus": "legal", "notes": "Tarifs résidentiels et industriels élevés en Europe." },
-  { "code": "GB", "name": "Royaume-Uni", "residentialKwhUSD": 0.32, "industrialKwhUSD": 0.21, "legalStatus": "legal", "notes": "Coût du kWh très élevé, minage domestique et industriel peu compétitif." },
-  { "code": "CH", "name": "Suisse", "residentialKwhUSD": 0.33, "industrialKwhUSD": 0.16, "legalStatus": "legal", "notes": "Stabilité politique et réseau fiable, mais kWh élevé." },
-  { "code": "NO", "name": "Norvège", "residentialKwhUSD": 0.12, "industrialKwhUSD": 0.065, "legalStatus": "legal", "notes": "Hydroélectricité abondante et climat froid idéal, fiscalité accrue sur les data centers." },
-  { "code": "SE", "name": "Suède", "residentialKwhUSD": 0.14, "industrialKwhUSD": 0.075, "legalStatus": "legal", "notes": "Énergie verte et climat froid, suppression des abattements fiscaux crypto." },
-  { "code": "IS", "name": "Islande", "residentialKwhUSD": 0.14, "industrialKwhUSD": 0.055, "legalStatus": "legal", "notes": "Géothermie et hydroélectricité bon marché + refroidissement naturel gratuit toute l'année." },
-  { "code": "FI", "name": "Finlande", "residentialKwhUSD": 0.15, "industrialKwhUSD": 0.07, "legalStatus": "legal", "notes": "Pionnier dans la récupération de chaleur des fermes de minage pour le chauffage urbain." },
-  { "code": "RU", "name": "Russie (Sibérie)", "residentialKwhUSD": 0.06, "industrialKwhUSD": 0.045, "legalStatus": "legal", "notes": "2e puissance mondiale de minage grâce à l'hydroélectricité sibérienne et au froid." },
-  { "code": "KZ", "name": "Kazakhstan", "residentialKwhUSD": 0.055, "industrialKwhUSD": 0.075, "legalStatus": "restricted", "notes": "Forte hausse des taxes énergétiques et quotas stricts sur le réseau électrique." },
-  { "code": "US", "name": "États-Unis (Texas)", "residentialKwhUSD": 0.15, "industrialKwhUSD": 0.055, "legalStatus": "legal", "notes": "Leader mondial du hashrate avec contrats industriels flexibles (effacement réseau)." },
-  { "code": "CA", "name": "Canada (Québec)", "residentialKwhUSD": 0.075, "industrialKwhUSD": 0.05, "legalStatus": "restricted", "notes": "Hydroélectricité très compétitive, mais moratoire sur les nouveaux raccordements." },
-  { "code": "MX", "name": "Mexique", "residentialKwhUSD": 0.11, "industrialKwhUSD": 0.09, "legalStatus": "legal", "notes": "Tarifs subventionnés pour les petits consommateurs, plus élevés en industrie." },
-  { "code": "PY", "name": "Paraguay", "residentialKwhUSD": 0.055, "industrialKwhUSD": 0.042, "legalStatus": "legal", "notes": "100 % hydroélectrique (Itaipu). Destination phare pour l'hébergement d'ASICs." },
-  { "code": "BR", "name": "Brésil", "residentialKwhUSD": 0.16, "industrialKwhUSD": 0.10, "legalStatus": "legal", "notes": "Mix hydroélectrique important mais taxes élevées sur l'électricité et l'importation." },
-  { "code": "AR", "name": "Argentine", "residentialKwhUSD": 0.06, "industrialKwhUSD": 0.048, "legalStatus": "legal", "notes": "Électricité subventionnée et exploitation de gaz torchère en Patagonie." },
-  { "code": "SV", "name": "Salvador", "residentialKwhUSD": 0.18, "industrialKwhUSD": 0.085, "legalStatus": "legal", "notes": "Bitcoin a cours légal, projets pilotes de minage géothermique." },
-  { "code": "ET", "name": "Éthiopie", "residentialKwhUSD": 0.025, "industrialKwhUSD": 0.032, "legalStatus": "legal", "notes": "Tarifs parmi les plus bas au monde grâce au barrage de la Renaissance." },
-  { "code": "NG", "name": "Nigeria", "residentialKwhUSD": 0.065, "industrialKwhUSD": 0.055, "legalStatus": "legal", "notes": "Énergie bon marché mais réseau instable nécessitant des installations hors-réseau." },
-  { "code": "ZA", "name": "Afrique du Sud", "residentialKwhUSD": 0.17, "industrialKwhUSD": 0.11, "legalStatus": "legal", "notes": "Coupures fréquentes (load shedding), minage surtout viable sur solaire." },
-  { "code": "MA", "name": "Maroc", "residentialKwhUSD": 0.12, "industrialKwhUSD": 0.09, "legalStatus": "restricted", "notes": "Fort potentiel solaire dans le sud, mais cadre réglementaire crypto restrictif." },
-  { "code": "AE", "name": "Émirats arabes unis", "residentialKwhUSD": 0.08, "industrialKwhUSD": 0.065, "legalStatus": "legal", "notes": "Zéro impôt et fort développement de fermes en immersion cooling." },
-  { "code": "OM", "name": "Oman", "residentialKwhUSD": 0.04, "industrialKwhUSD": 0.058, "legalStatus": "legal", "notes": "Soutien gouvernemental actif aux grands centres de données Bitcoin." },
-  { "code": "SA", "name": "Arabie saoudite", "residentialKwhUSD": 0.048, "industrialKwhUSD": 0.045, "legalStatus": "legal", "notes": "Coût énergétique très bas, besoin d'un refroidissement liquide performant." },
-  { "code": "CN", "name": "Chine", "residentialKwhUSD": 0.08, "industrialKwhUSD": 0.065, "legalStatus": "banned", "notes": "Officiellement interdit depuis 2021 malgré une activité résiduelle." },
-  { "code": "IN", "name": "Inde", "residentialKwhUSD": 0.085, "industrialKwhUSD": 0.095, "legalStatus": "restricted", "notes": "Électricité abordable mais fiscalité très lourde (30 % sur les gains crypto)." },
-  { "code": "MY", "name": "Malaisie", "residentialKwhUSD": 0.065, "industrialKwhUSD": 0.075, "legalStatus": "legal", "notes": "Tarifs compétitifs mais climat chaud et humide." },
-  { "code": "AU", "name": "Australie", "residentialKwhUSD": 0.25, "industrialKwhUSD": 0.14, "legalStatus": "legal", "notes": "Réseau cher mais fort déploiement sur fermes solaires isolées." }
+  {
+    "code": "FR",
+    "name": "France",
+    "residentialKwhUSD": 0.27,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Tarif résidentiel élevé (EDF). Tarif industriel ou surplus solaire requis pour approcher l'équilibre."
+  },
+  {
+    "code": "DE",
+    "name": "Allemagne",
+    "residentialKwhUSD": 0.4,
+    "industrialKwhUSD": 0.19,
+    "legalStatus": "legal",
+    "notes": "Tarifs électriques parmi les plus élevés d'Europe, même pour les entreprises."
+  },
+  {
+    "code": "ES",
+    "name": "Espagne",
+    "residentialKwhUSD": 0.24,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Coût réseau élevé, mais fort potentiel en autoconsommation photovoltaïque."
+  },
+  {
+    "code": "IT",
+    "name": "Italie",
+    "residentialKwhUSD": 0.31,
+    "industrialKwhUSD": 0.17,
+    "legalStatus": "legal",
+    "notes": "Tarifs résidentiels et industriels élevés en Europe."
+  },
+  {
+    "code": "GB",
+    "name": "Royaume-Uni",
+    "residentialKwhUSD": 0.32,
+    "industrialKwhUSD": 0.21,
+    "legalStatus": "legal",
+    "notes": "Coût du kWh très élevé, minage domestique et industriel peu compétitif."
+  },
+  {
+    "code": "CH",
+    "name": "Suisse",
+    "residentialKwhUSD": 0.33,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Stabilité politique et réseau fiable, mais kWh élevé."
+  },
+  {
+    "code": "NO",
+    "name": "Norvège",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "legal",
+    "notes": "Hydroélectricité abondante et climat froid idéal, fiscalité accrue sur les data centers."
+  },
+  {
+    "code": "SE",
+    "name": "Suède",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Énergie verte et climat froid, suppression des abattements fiscaux crypto."
+  },
+  {
+    "code": "IS",
+    "name": "Islande",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Géothermie et hydroélectricité bon marché + refroidissement naturel gratuit toute l'année."
+  },
+  {
+    "code": "FI",
+    "name": "Finlande",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.07,
+    "legalStatus": "legal",
+    "notes": "Pionnier dans la récupération de chaleur des fermes de minage pour le chauffage urbain."
+  },
+  {
+    "code": "BE",
+    "name": "Belgique",
+    "residentialKwhUSD": 0.34,
+    "industrialKwhUSD": 0.17,
+    "legalStatus": "legal",
+    "notes": "Tarif résidentiel parmi les plus élevés d'Europe, récupération de chaleur conseillée."
+  },
+  {
+    "code": "NL",
+    "name": "Pays-Bas",
+    "residentialKwhUSD": 0.3,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Coût du kWh élevé et congestion du réseau électrique haute tension."
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "residentialKwhUSD": 0.23,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Tarifs modérés pour l'Europe de l'Ouest mais capacité foncière limitée."
+  },
+  {
+    "code": "AT",
+    "name": "Autriche",
+    "residentialKwhUSD": 0.28,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique important mais tarifs réglementés élevés."
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "residentialKwhUSD": 0.24,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Bon ensoleillement pour le minage solaire, tarif réseau moyen."
+  },
+  {
+    "code": "IE",
+    "name": "Irlande",
+    "residentialKwhUSD": 0.36,
+    "industrialKwhUSD": 0.2,
+    "legalStatus": "legal",
+    "notes": "Forte concentration de data centers et coût électrique élevé."
+  },
+  {
+    "code": "DK",
+    "name": "Danemark",
+    "residentialKwhUSD": 0.35,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Taxes élevées sur l'électricité résidentielle, fort mix éolien."
+  },
+  {
+    "code": "GL",
+    "name": "Groenland",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "legal",
+    "notes": "Climat arctique idéal pour le refroidissement naturel et potentiel hydroélectrique."
+  },
+  {
+    "code": "PL",
+    "name": "Pologne",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Tarifs en hausse liés à la transition énergétique, communauté active de mineurs GPU."
+  },
+  {
+    "code": "CZ",
+    "name": "Tchéquie",
+    "residentialKwhUSD": 0.29,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Berceau historique de Braiins OS et Trezor, mais kWh élevé."
+  },
+  {
+    "code": "SK",
+    "name": "Slovaquie",
+    "residentialKwhUSD": 0.2,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Mix nucléaire stable, tarifs moyens en Europe centrale."
+  },
+  {
+    "code": "HU",
+    "name": "Hongrie",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Tarif résidentiel plafonné bas, tarif industriel aligné sur le marché européen."
+  },
+  {
+    "code": "RO",
+    "name": "Roumanie",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Mix énergétique diversifié (hydro, nucléaire, éolien) et coûts modérés."
+  },
+  {
+    "code": "BG",
+    "name": "Bulgarie",
+    "residentialKwhUSD": 0.13,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Tarifs électriques parmi les plus compétitifs de l'Union européenne."
+  },
+  {
+    "code": "GR",
+    "name": "Grèce",
+    "residentialKwhUSD": 0.23,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Fort potentiel solaire dans le sud, tarifs réseau moyens."
+  },
+  {
+    "code": "HR",
+    "name": "Croatie",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Tarifs modérés en Europe du Sud-Est."
+  },
+  {
+    "code": "SI",
+    "name": "Slovénie",
+    "residentialKwhUSD": 0.21,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Réseau fiable et mix nucléaire/hydro, tarifs moyens."
+  },
+  {
+    "code": "EE",
+    "name": "Estonie",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Climat frais et cadre numérique avancé, tarifs indexés sur Nord Pool."
+  },
+  {
+    "code": "LV",
+    "name": "Lettonie",
+    "residentialKwhUSD": 0.21,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique saisonnière, coûts modérés."
+  },
+  {
+    "code": "LT",
+    "name": "Lituanie",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Interconnexion Nord Pool, tarifs moyens."
+  },
+  {
+    "code": "RS",
+    "name": "Serbie",
+    "residentialKwhUSD": 0.1,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Électricité abordable en Europe hors UE."
+  },
+  {
+    "code": "BA",
+    "name": "Bosnie-Herzégovine",
+    "residentialKwhUSD": 0.095,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Tarifs électriques bas dans les Balkans."
+  },
+  {
+    "code": "ME",
+    "name": "Monténégro",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique et tarifs modérés."
+  },
+  {
+    "code": "MK",
+    "name": "Macédoine du Nord",
+    "residentialKwhUSD": 0.1,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Coût du kWh compétitif en Europe du Sud-Est."
+  },
+  {
+    "code": "AL",
+    "name": "Albanie",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Production quasi 100 % hydroélectrique, tarifs bas."
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "residentialKwhUSD": 0.08,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "restricted",
+    "notes": "Tarifs très bas mais restrictions gouvernementales récurrentes sur le minage."
+  },
+  {
+    "code": "MD",
+    "name": "Moldavie",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Réseau dépendant des importations régionales."
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "residentialKwhUSD": 0.07,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Tarifs historiquement bas mais instabilité majeure des infrastructures électriques."
+  },
+  {
+    "code": "BY",
+    "name": "Biélorussie",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Surplus nucléaire (centrale d'Ostrovets) et tarifs réglementés bas."
+  },
+  {
+    "code": "RU",
+    "name": "Russie",
+    "residentialKwhUSD": 0.06,
+    "industrialKwhUSD": 0.045,
+    "legalStatus": "legal",
+    "notes": "2e puissance mondiale de minage grâce à l'hydroélectricité sibérienne et au froid."
+  },
+  {
+    "code": "CY",
+    "name": "Chypre",
+    "residentialKwhUSD": 0.29,
+    "industrialKwhUSD": 0.21,
+    "legalStatus": "legal",
+    "notes": "Réseau insulaire cher, rentable uniquement en autoconsommation solaire."
+  },
+  {
+    "code": "US",
+    "name": "États-Unis",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Leader mondial du hashrate avec contrats industriels flexibles (Texas, Wyoming)."
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "residentialKwhUSD": 0.075,
+    "industrialKwhUSD": 0.05,
+    "legalStatus": "restricted",
+    "notes": "Hydroélectricité très compétitive (Québec, Colombie-Britannique), moratoires locaux."
+  },
+  {
+    "code": "MX",
+    "name": "Mexique",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Tarifs subventionnés pour les petits consommateurs, plus élevés en industrie."
+  },
+  {
+    "code": "SV",
+    "name": "Salvador",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Bitcoin a cours légal, projets pilotes de minage géothermique volcanique."
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "residentialKwhUSD": 0.19,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique et géothermique, tarifs industriels modérés."
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "residentialKwhUSD": 0.17,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Coût électrique moyen en Amérique centrale."
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Potentiel géothermique mais tarifs réseau relativement élevés."
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Mix électrique quasi 100 % renouvelable (hydro et géothermie)."
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "residentialKwhUSD": 0.17,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Hub financier crypto-friendly, coûts électriques moyens."
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "residentialKwhUSD": 0.21,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Réseau de petite taille avec tarifs élevés."
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "residentialKwhUSD": 0.06,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "restricted",
+    "notes": "Tarifs subventionnés mais coupures fréquentes et accès matériel limité."
+  },
+  {
+    "code": "DO",
+    "name": "République dominicaine",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Développement solaire rapide, tarifs réseau moyens."
+  },
+  {
+    "code": "HT",
+    "name": "Haïti",
+    "residentialKwhUSD": 0.28,
+    "industrialKwhUSD": 0.22,
+    "legalStatus": "legal",
+    "notes": "Infrastructure électrique très limitée et coûteuse."
+  },
+  {
+    "code": "JM",
+    "name": "Jamaïque",
+    "residentialKwhUSD": 0.29,
+    "industrialKwhUSD": 0.21,
+    "legalStatus": "legal",
+    "notes": "Production insulaire dépendante des importations d'hydrocarbures."
+  },
+  {
+    "code": "PR",
+    "name": "Porto Rico",
+    "residentialKwhUSD": 0.26,
+    "industrialKwhUSD": 0.19,
+    "legalStatus": "legal",
+    "notes": "Réseau insulaire coûteux, attractivité fiscale locale pour les investisseurs."
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "residentialKwhUSD": 0.27,
+    "industrialKwhUSD": 0.2,
+    "legalStatus": "legal",
+    "notes": "Cadre crypto favorable mais électricité insulaire chère."
+  },
+  {
+    "code": "TT",
+    "name": "Trinité-et-Tobago",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.045,
+    "legalStatus": "legal",
+    "notes": "Forte production de gaz naturel offrant des tarifs très bas."
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.042,
+    "legalStatus": "legal",
+    "notes": "100 % hydroélectrique (Itaipu). Destination phare pour l'hébergement d'ASICs."
+  },
+  {
+    "code": "BR",
+    "name": "Brésil",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique important mais taxes élevées sur l'électricité et l'importation."
+  },
+  {
+    "code": "AR",
+    "name": "Argentine",
+    "residentialKwhUSD": 0.06,
+    "industrialKwhUSD": 0.048,
+    "legalStatus": "legal",
+    "notes": "Électricité subventionnée et exploitation de gaz torchère en Patagonie."
+  },
+  {
+    "code": "CL",
+    "name": "Chili",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Surplus solaire massif dans le désert d'Atacama à prix très bas en journée."
+  },
+  {
+    "code": "CO",
+    "name": "Colombie",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique dominant et communauté crypto très active."
+  },
+  {
+    "code": "PE",
+    "name": "Pérou",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Énergie hydroélectrique et gazière compétitive pour l'industrie."
+  },
+  {
+    "code": "EC",
+    "name": "Équateur",
+    "residentialKwhUSD": 0.095,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Tarifs subventionnés et barrages hydroélectriques andins."
+  },
+  {
+    "code": "BO",
+    "name": "Bolivie",
+    "residentialKwhUSD": 0.09,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "legal",
+    "notes": "Tarifs bas grâce au gaz naturel, légalisation des paiements crypto récente."
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "residentialKwhUSD": 0.21,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "98 % d'énergies renouvelables, tarifs industriels attractifs en heures creuses."
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "residentialKwhUSD": 0.02,
+    "industrialKwhUSD": 0.03,
+    "legalStatus": "banned",
+    "notes": "Tarifs quasi gratuits mais interdiction et saisies régulières sur le réseau national."
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Forte croissance économique pétrolière, réseau en modernisation."
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "residentialKwhUSD": 0.08,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique et tarifs modérés."
+  },
+  {
+    "code": "FK",
+    "name": "Îles Malouines",
+    "residentialKwhUSD": 0.24,
+    "industrialKwhUSD": 0.18,
+    "legalStatus": "legal",
+    "notes": "Production éolienne et diesel insulaire."
+  },
+  {
+    "code": "AE",
+    "name": "Émirats arabes unis",
+    "residentialKwhUSD": 0.08,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "legal",
+    "notes": "Zéro impôt et fort développement de fermes en immersion cooling."
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "residentialKwhUSD": 0.04,
+    "industrialKwhUSD": 0.058,
+    "legalStatus": "legal",
+    "notes": "Soutien gouvernemental actif aux grands centres de données Bitcoin."
+  },
+  {
+    "code": "SA",
+    "name": "Arabie saoudite",
+    "residentialKwhUSD": 0.048,
+    "industrialKwhUSD": 0.045,
+    "legalStatus": "legal",
+    "notes": "Coût énergétique très bas, besoin d'un refroidissement liquide performant."
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "residentialKwhUSD": 0.035,
+    "industrialKwhUSD": 0.032,
+    "legalStatus": "restricted",
+    "notes": "Électricité parmi les moins chères au monde mais cadre crypto restrictif."
+  },
+  {
+    "code": "KW",
+    "name": "Koweït",
+    "residentialKwhUSD": 0.03,
+    "industrialKwhUSD": 0.035,
+    "legalStatus": "restricted",
+    "notes": "Tarifs très subventionnés mais restrictions légales sur les cryptomonnaies."
+  },
+  {
+    "code": "BH",
+    "name": "Bahreïn",
+    "residentialKwhUSD": 0.045,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Hub crypto régulé au Moyen-Orient avec énergie abordable."
+  },
+  {
+    "code": "IQ",
+    "name": "Irak",
+    "residentialKwhUSD": 0.035,
+    "industrialKwhUSD": 0.045,
+    "legalStatus": "restricted",
+    "notes": "Tarifs très bas mais réseau instable et cadre réglementaire flou."
+  },
+  {
+    "code": "IR",
+    "name": "Iran",
+    "residentialKwhUSD": 0.02,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "restricted",
+    "notes": "Énergie très bon marché mais licences strictes et coupures saisonnières."
+  },
+  {
+    "code": "JO",
+    "name": "Jordanie",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "restricted",
+    "notes": "Fort ensoleillement mais tarifs réseau moyens."
+  },
+  {
+    "code": "LB",
+    "name": "Liban",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Micro-fermes hydroélectriques et solaires privées malgré la crise du réseau public."
+  },
+  {
+    "code": "SY",
+    "name": "Syrie",
+    "residentialKwhUSD": 0.04,
+    "industrialKwhUSD": 0.05,
+    "legalStatus": "restricted",
+    "notes": "Infrastructure électrique très dégradée."
+  },
+  {
+    "code": "YE",
+    "name": "Yémen",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "restricted",
+    "notes": "Réseau national fortement limité."
+  },
+  {
+    "code": "IL",
+    "name": "Israël",
+    "residentialKwhUSD": 0.17,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Écosystème tech avancé, coûts électriques moyens."
+  },
+  {
+    "code": "PS",
+    "name": "Palestine",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Approvisionnement électrique régional à tarif moyen."
+  },
+  {
+    "code": "TR",
+    "name": "Turquie",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Forte adoption crypto et tarifs résidentiels modérés."
+  },
+  {
+    "code": "GE",
+    "name": "Géorgie",
+    "residentialKwhUSD": 0.075,
+    "industrialKwhUSD": 0.06,
+    "legalStatus": "legal",
+    "notes": "Hub historique de minage grâce à l'hydroélectricité et à la fiscalité avantageuse."
+  },
+  {
+    "code": "AM",
+    "name": "Arménie",
+    "residentialKwhUSD": 0.095,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "legal",
+    "notes": "Mix nucléaire et hydroélectrique stable à coût modéré."
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaïdjan",
+    "residentialKwhUSD": 0.05,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Ressources gazières abondantes et tarifs bas."
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "restricted",
+    "notes": "Forte hausse des taxes énergétiques et quotas stricts sur le réseau électrique."
+  },
+  {
+    "code": "UZ",
+    "name": "Ouzbékistan",
+    "residentialKwhUSD": 0.045,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "restricted",
+    "notes": "Minage autorisé uniquement sur installations solaires dédiées."
+  },
+  {
+    "code": "TM",
+    "name": "Turkménistan",
+    "residentialKwhUSD": 0.025,
+    "industrialKwhUSD": 0.035,
+    "legalStatus": "restricted",
+    "notes": "Gaz naturel très bon marché mais environnement très fermé."
+  },
+  {
+    "code": "KG",
+    "name": "Kirghizistan",
+    "residentialKwhUSD": 0.025,
+    "industrialKwhUSD": 0.045,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique important avec tarifs industriels dédiés au minage."
+  },
+  {
+    "code": "TJ",
+    "name": "Tadjikistan",
+    "residentialKwhUSD": 0.028,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique massive en été avec surplus exportable."
+  },
+  {
+    "code": "CN",
+    "name": "Chine",
+    "residentialKwhUSD": 0.08,
+    "industrialKwhUSD": 0.065,
+    "legalStatus": "banned",
+    "notes": "Officiellement interdit depuis 2021 malgré une activité résiduelle."
+  },
+  {
+    "code": "IN",
+    "name": "Inde",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "restricted",
+    "notes": "Électricité abordable mais fiscalité très lourde (30 % sur les gains crypto)."
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "restricted",
+    "notes": "Surplus électrique saisonnier étudié pour le minage mais réseau instable."
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "residentialKwhUSD": 0.075,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "banned",
+    "notes": "Interdiction stricte des cryptomonnaies par la banque centrale."
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique et solaire, tarifs modérés."
+  },
+  {
+    "code": "NP",
+    "name": "Népal",
+    "residentialKwhUSD": 0.07,
+    "industrialKwhUSD": 0.06,
+    "legalStatus": "banned",
+    "notes": "Surplus hydroélectrique himalayen mais minage crypto interdit."
+  },
+  {
+    "code": "BT",
+    "name": "Bhoutan",
+    "residentialKwhUSD": 0.035,
+    "industrialKwhUSD": 0.032,
+    "legalStatus": "legal",
+    "notes": "Minage souverain 100 % hydroélectrique opéré par le fonds public Druk Holding."
+  },
+  {
+    "code": "JP",
+    "name": "Japon",
+    "residentialKwhUSD": 0.25,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Cadre réglementaire clair mais électricité chère, récupération de chaleur prisée."
+  },
+  {
+    "code": "KR",
+    "name": "Corée du Sud",
+    "residentialKwhUSD": 0.13,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Forte culture crypto, tarifs progressifs pénalisant les gros consommateurs."
+  },
+  {
+    "code": "KP",
+    "name": "Corée du Nord",
+    "residentialKwhUSD": 0.04,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "restricted",
+    "notes": "Réseau isolé sous sanctions internationales."
+  },
+  {
+    "code": "TW",
+    "name": "Taïwan",
+    "residentialKwhUSD": 0.1,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Fabrication mondiale des puces ASIC (TSMC), tarifs électriques compétitifs."
+  },
+  {
+    "code": "MN",
+    "name": "Mongolie",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.05,
+    "legalStatus": "legal",
+    "notes": "Climat froid idéal toute l'année et tarifs bas."
+  },
+  {
+    "code": "VN",
+    "name": "Vietnam",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Forte communauté de mineurs GPU/ASIC et énergie hydroélectrique abordable."
+  },
+  {
+    "code": "TH",
+    "name": "Thaïlande",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Cadre crypto dynamique, besoin d'une bonne ventilation tropicale."
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "residentialKwhUSD": 0.06,
+    "industrialKwhUSD": 0.052,
+    "legalStatus": "legal",
+    "notes": "Forte capacité hydroélectrique dédiée aux fermes de minage agréées."
+  },
+  {
+    "code": "KH",
+    "name": "Cambodge",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Coûts électriques moyens en Asie du Sud-Est."
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar",
+    "residentialKwhUSD": 0.065,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "restricted",
+    "notes": "Tarifs bas mais instabilité politique et coupures fréquentes."
+  },
+  {
+    "code": "MY",
+    "name": "Malaisie",
+    "residentialKwhUSD": 0.065,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Tarifs compétitifs mais climat chaud et humide."
+  },
+  {
+    "code": "SG",
+    "name": "Singapour",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.17,
+    "legalStatus": "legal",
+    "notes": "Hub financier crypto majeur, foncier et électricité chers."
+  },
+  {
+    "code": "ID",
+    "name": "Indonésie",
+    "residentialKwhUSD": 0.095,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "legal",
+    "notes": "Potentiel géothermique et hydroélectrique important."
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "residentialKwhUSD": 0.19,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Tarifs électriques parmi les plus élevés d'Asie du Sud-Est."
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "residentialKwhUSD": 0.045,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "legal",
+    "notes": "Énergie subventionnée très bon marché grâce aux hydrocarbures."
+  },
+  {
+    "code": "TL",
+    "name": "Timor oriental",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Petit réseau insulaire."
+  },
+  {
+    "code": "AU",
+    "name": "Australie",
+    "residentialKwhUSD": 0.25,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Réseau cher mais fort déploiement sur fermes solaires isolées."
+  },
+  {
+    "code": "NZ",
+    "name": "Nouvelle-Zélande",
+    "residentialKwhUSD": 0.2,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Mix électrique à plus de 80 % renouvelable (hydro et géothermie)."
+  },
+  {
+    "code": "PG",
+    "name": "Papouasie-Nouvelle-Guinée",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique mais réseau peu étendu."
+  },
+  {
+    "code": "FJ",
+    "name": "Fidji",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique et solaire insulaire."
+  },
+  {
+    "code": "SB",
+    "name": "Îles Salomon",
+    "residentialKwhUSD": 0.35,
+    "industrialKwhUSD": 0.28,
+    "legalStatus": "legal",
+    "notes": "Production insulaire très coûteuse."
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "residentialKwhUSD": 0.32,
+    "industrialKwhUSD": 0.25,
+    "legalStatus": "legal",
+    "notes": "Tarifs insulaires élevés."
+  },
+  {
+    "code": "NC",
+    "name": "Nouvelle-Calédonie",
+    "residentialKwhUSD": 0.23,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Développement solaire important, tarifs moyens."
+  },
+  {
+    "code": "ET",
+    "name": "Éthiopie",
+    "residentialKwhUSD": 0.025,
+    "industrialKwhUSD": 0.032,
+    "legalStatus": "legal",
+    "notes": "Tarifs parmi les plus bas au monde grâce au barrage de la Renaissance."
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "residentialKwhUSD": 0.065,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Énergie bon marché mais réseau instable nécessitant des installations hors-réseau."
+  },
+  {
+    "code": "ZA",
+    "name": "Afrique du Sud",
+    "residentialKwhUSD": 0.17,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Coupures fréquentes (load shedding), minage surtout viable sur solaire."
+  },
+  {
+    "code": "MA",
+    "name": "Maroc",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "restricted",
+    "notes": "Fort potentiel solaire dans le sud, mais cadre réglementaire crypto restrictif."
+  },
+  {
+    "code": "DZ",
+    "name": "Algérie",
+    "residentialKwhUSD": 0.04,
+    "industrialKwhUSD": 0.038,
+    "legalStatus": "banned",
+    "notes": "Tarifs très bas mais détention et minage de cryptomonnaies interdits."
+  },
+  {
+    "code": "TN",
+    "name": "Tunisie",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "restricted",
+    "notes": "Tarifs modérés mais réglementation restrictive sur les devises et crypto."
+  },
+  {
+    "code": "LY",
+    "name": "Libye",
+    "residentialKwhUSD": 0.02,
+    "industrialKwhUSD": 0.025,
+    "legalStatus": "banned",
+    "notes": "Tarifs subventionnés mais minage officiellement interdit."
+  },
+  {
+    "code": "EG",
+    "name": "Égypte",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.06,
+    "legalStatus": "banned",
+    "notes": "Tarifs bas mais cadre légal interdisant les activités crypto."
+  },
+  {
+    "code": "SD",
+    "name": "Soudan",
+    "residentialKwhUSD": 0.03,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "legal",
+    "notes": "Tarifs bas mais instabilité majeure du réseau électrique."
+  },
+  {
+    "code": "SS",
+    "name": "Soudan du Sud",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Infrastructure électrique très limitée."
+  },
+  {
+    "code": "EH",
+    "name": "Sahara occidental",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "restricted",
+    "notes": "Fort potentiel solaire et éolien."
+  },
+  {
+    "code": "MR",
+    "name": "Mauritanie",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Développement de projets solaires et gaziers."
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Fort ensoleillement mais réseau national contraint."
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Potentiel solaire élevé, réseau limité."
+  },
+  {
+    "code": "TD",
+    "name": "Tchad",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.15,
+    "legalStatus": "legal",
+    "notes": "Coût de production électrique élevé."
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "residentialKwhUSD": 0.17,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Développement de centrales solaires."
+  },
+  {
+    "code": "SN",
+    "name": "Sénégal",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Mix solaire et gazier en développement."
+  },
+  {
+    "code": "GM",
+    "name": "Gambie",
+    "residentialKwhUSD": 0.21,
+    "industrialKwhUSD": 0.17,
+    "legalStatus": "legal",
+    "notes": "Tarifs élevés en Afrique de l'Ouest."
+  },
+  {
+    "code": "GW",
+    "name": "Guinée-Bissau",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.18,
+    "legalStatus": "legal",
+    "notes": "Réseau restreint."
+  },
+  {
+    "code": "GN",
+    "name": "Guinée",
+    "residentialKwhUSD": 0.09,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Fort potentiel hydroélectrique (château d'eau de l'Afrique de l'Ouest)."
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Tarifs moyens à élevés."
+  },
+  {
+    "code": "LR",
+    "name": "Libéria",
+    "residentialKwhUSD": 0.24,
+    "industrialKwhUSD": 0.19,
+    "legalStatus": "legal",
+    "notes": "Coût du kWh élevé."
+  },
+  {
+    "code": "CI",
+    "name": "Côte d'Ivoire",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.095,
+    "legalStatus": "legal",
+    "notes": "Hub énergétique régional avec production hydroélectrique et thermique."
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique (Akosombo) et tarifs compétitifs."
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Développement solaire important."
+  },
+  {
+    "code": "BJ",
+    "name": "Bénin",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.13,
+    "legalStatus": "legal",
+    "notes": "Tarifs modérés en Afrique de l'Ouest."
+  },
+  {
+    "code": "CM",
+    "name": "Cameroun",
+    "residentialKwhUSD": 0.1,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "legal",
+    "notes": "Barrages hydroélectriques importants mais réseau à stabiliser."
+  },
+  {
+    "code": "CF",
+    "name": "République centrafricaine",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Adoption précoce de Bitcoin mais réseau électrique très limité."
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "residentialKwhUSD": 0.13,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique et gazier."
+  },
+  {
+    "code": "GQ",
+    "name": "Guinée équatoriale",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Ressources gazières et hydroélectriques."
+  },
+  {
+    "code": "CG",
+    "name": "République du Congo",
+    "residentialKwhUSD": 0.09,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique et gazier."
+  },
+  {
+    "code": "CD",
+    "name": "RD Congo",
+    "residentialKwhUSD": 0.065,
+    "industrialKwhUSD": 0.05,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique colossal (Inga) attirant des projets hors-réseau."
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "residentialKwhUSD": 0.045,
+    "industrialKwhUSD": 0.04,
+    "legalStatus": "banned",
+    "notes": "Tarifs très bas mais interdiction récente du minage crypto sur le réseau national."
+  },
+  {
+    "code": "ZM",
+    "name": "Zambie",
+    "residentialKwhUSD": 0.055,
+    "industrialKwhUSD": 0.048,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique compétitif, sensible aux sécheresses saisonnières."
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "residentialKwhUSD": 0.09,
+    "industrialKwhUSD": 0.075,
+    "legalStatus": "legal",
+    "notes": "Tarifs modérés mais délestages fréquents."
+  },
+  {
+    "code": "NA",
+    "name": "Namibie",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Ensoleillement exceptionnel pour le minage solaire autonome."
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Cadre réglementaire crypto clair et stable."
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "residentialKwhUSD": 0.075,
+    "industrialKwhUSD": 0.055,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique majeure (Cahora Bassa)."
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "residentialKwhUSD": 0.085,
+    "industrialKwhUSD": 0.07,
+    "legalStatus": "legal",
+    "notes": "Mix hydroélectrique à coût modéré."
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzanie",
+    "residentialKwhUSD": 0.1,
+    "industrialKwhUSD": 0.08,
+    "legalStatus": "legal",
+    "notes": "Développement hydroélectrique (Julius Nyerere) et gazier."
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "residentialKwhUSD": 0.15,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Leader africain de la géothermie (Olkaria) avec projets de minage vert dédiés."
+  },
+  {
+    "code": "UG",
+    "name": "Ouganda",
+    "residentialKwhUSD": 0.14,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Surplus hydroélectrique sur le Nil Blanc."
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.11,
+    "legalStatus": "legal",
+    "notes": "Réseau fiable et cadre favorable aux nouvelles technologies."
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Potentiel hydroélectrique en développement."
+  },
+  {
+    "code": "SO",
+    "name": "Somalie",
+    "residentialKwhUSD": 0.35,
+    "industrialKwhUSD": 0.28,
+    "legalStatus": "legal",
+    "notes": "Micro-réseaux privés coûteux, fort potentiel solaire."
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "residentialKwhUSD": 0.22,
+    "industrialKwhUSD": 0.16,
+    "legalStatus": "legal",
+    "notes": "Interconnexion hydroélectrique avec l'Éthiopie."
+  },
+  {
+    "code": "ER",
+    "name": "Érythrée",
+    "residentialKwhUSD": 0.18,
+    "industrialKwhUSD": 0.14,
+    "legalStatus": "legal",
+    "notes": "Réseau électrique limité."
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "residentialKwhUSD": 0.13,
+    "industrialKwhUSD": 0.1,
+    "legalStatus": "legal",
+    "notes": "Fort potentiel hydroélectrique et solaire."
+  },
+  {
+    "code": "MU",
+    "name": "Maurice",
+    "residentialKwhUSD": 0.16,
+    "industrialKwhUSD": 0.12,
+    "legalStatus": "legal",
+    "notes": "Cadre crypto régulé et attractif dans l'océan Indien."
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "residentialKwhUSD": 0.12,
+    "industrialKwhUSD": 0.09,
+    "legalStatus": "legal",
+    "notes": "Tarifs alignés sur l'Afrique australe."
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "residentialKwhUSD": 0.11,
+    "industrialKwhUSD": 0.085,
+    "legalStatus": "legal",
+    "notes": "Production hydroélectrique en altitude."
+  }
 ]

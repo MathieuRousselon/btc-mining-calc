@@ -80,3 +80,28 @@ export interface CalculationResult {
   breakEvenCoinPriceUSD: number;
   soloBlockDays: number | null;
 }
+
+export interface PoolConfig {
+  coin: string;
+  name: string;
+  algorithm: string;
+  port: number;
+  protocol: string;
+  host: string;
+  feePplns: number;
+  feeSolo: number;
+  minPayout: string;
+  status: 'live' | 'beta' | 'coming_soon';
+  isNewLaunch?: boolean;
+  notes: string;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  email: string;
+  coin: string;
+  payoutMode: 'PPLNS' | 'SOLO';
+  workerName: string;
+  hashrateNote: string;
+  createdAt: string;
+}

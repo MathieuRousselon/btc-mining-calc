@@ -5,7 +5,10 @@ import { COINS } from '@/data/coins';
 import { CoinId } from '@/types/mining';
 
 export const metadata: Metadata = {
+<<<<<<< HEAD
   alternates: { canonical: '/pools' },
+=======
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
   title: 'Pools de Minage 0 % Frais pendant 6 mois — HashAtlas Stratum V2',
   description:
     'Préparez la migration de vos ASICs, GPUs et CPUs vers nos futures pools de minage haute performance : 0 % de frais pendant les 6 premiers mois, Stratum V2 chiffré et paiements transparents.',

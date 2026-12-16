@@ -390,6 +390,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 onChange={(e) => handleCountryChange(e.target.value)}
                 className="w-full appearance-none p-3 pr-10 border border-slate-300 rounded-xl bg-slate-50/70 hover:bg-slate-50 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
               >
+<<<<<<< HEAD
                 {[...countries]
                   .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
                   .map((country) => {
@@ -403,6 +404,19 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                       </option>
                     );
                   })}
+=======
+                {countries.map((country) => {
+                  const kwh =
+                    tariffType === 'industrial'
+                      ? country.industrialKwhUSD
+                      : country.residentialKwhUSD;
+                  return (
+                    <option key={country.code} value={country.code}>
+                      {country.name} (${kwh}/kWh)
+                    </option>
+                  );
+                })}
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
               </select>
               <svg
                 className="w-4 h-4 text-slate-500 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
@@ -868,6 +882,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
 
       {/* Tableau comparatif rapide des pays */}
       <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
+<<<<<<< HEAD
         <div className="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="font-extrabold text-slate-900 text-sm sm:text-base">
@@ -894,6 +909,14 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               {showAllCountries ? 'Réduire (Top 25)' : `Voir les ${countries.length} pays`}
             </button>
           </div>
+=======
+        <div className="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-extrabold text-slate-900 text-sm sm:text-base">
+            Classement mondial ({coinConfig.name} —{' '}
+            {tariffType === 'industrial' ? 'Tarif Industriel' : 'Tarif Résidentiel'})
+          </span>
+          <span className="text-xs text-slate-500">Cliquez sur un pays pour simuler</span>
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -932,7 +955,10 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   };
                 })
                 .sort((a, b) => b.sim.monthlyProfitUSD - a.sim.monthlyProfitUSD)
+<<<<<<< HEAD
                 .slice(0, countrySearch.trim() || showAllCountries ? countries.length : 25)
+=======
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
                 .map(({ country, kwh, sim }) => {
                   const isCurrent = country.code === selectedCountryCode;
                   return (

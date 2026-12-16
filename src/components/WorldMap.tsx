@@ -96,7 +96,11 @@ export default function WorldMap({
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-bold text-slate-900 text-sm">
+<<<<<<< HEAD
             Carte mondiale de rentabilité ({countries.length} pays)
+=======
+            Carte mondiale de rentabilité
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
           </span>
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
             {tariffType === 'industrial' ? 'Tarif Industriel' : 'Tarif Résidentiel'}
@@ -122,6 +126,12 @@ export default function WorldMap({
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Déficitaire
+<<<<<<< HEAD
+=======
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block" /> Non référencé
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
           </span>
         </div>
       </div>
@@ -129,6 +139,7 @@ export default function WorldMap({
       <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-1">
         <svg viewBox="0 0 800 390" className="w-full h-auto">
           {geographies.map((geo, idx) => {
+<<<<<<< HEAD
             const rawId = geo.id !== undefined && geo.id !== null ? String(geo.id) : '';
             const paddedId = rawId.startsWith('-') ? rawId : rawId.padStart(3, '0');
             const alpha2 = ISO_NUMERIC_TO_ALPHA2[paddedId] || ISO_NUMERIC_TO_ALPHA2[rawId];
@@ -136,6 +147,13 @@ export default function WorldMap({
             const isSelected = alpha2 === selectedCode;
 
             let fillColor = '#cbd5e1';
+=======
+            const alpha2 = ISO_NUMERIC_TO_ALPHA2[String(geo.id)];
+            const info = alpha2 ? dataByCode[alpha2] : undefined;
+            const isSelected = alpha2 === selectedCode;
+
+            let fillColor = '#e2e8f0';
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
             if (info) {
               fillColor = info.isProfitable ? '#10b981' : '#f43f5e';
             }

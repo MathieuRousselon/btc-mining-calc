@@ -100,11 +100,14 @@ export default async function CountryPage({ params }: PageProps) {
 
   return (
     <main className="py-10 px-4 sm:px-6">
+<<<<<<< HEAD
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+=======
+>>>>>>> 5c7e73eabeecadce96d3a3dad651b281d82fdc23
       <div className="max-w-4xl mx-auto space-y-6">
         <Link href="/" className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
           ← Retour au simulateur global

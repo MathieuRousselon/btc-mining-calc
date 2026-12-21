@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import PoolPreviewSection from '@/components/PoolPreviewSection';
+import LaunchCountdown from '@/components/LaunchCountdown';
 import { COINS } from '@/data/coins';
 import { CoinId } from '@/types/mining';
 
@@ -19,6 +20,7 @@ export default async function PoolsPage({ searchParams }: PageProps) {
   const { coin } = await searchParams;
   const upperCoin = coin?.toUpperCase() as CoinId | undefined;
   const validCoin: CoinId = upperCoin && COINS[upperCoin] ? upperCoin : 'BTC';
+  const launchDateIso = process.env.NEXT_PUBLIC_POOL_LAUNCH_DATE || null;
 
   return (
     <main className="py-10 px-4 sm:px-6">
@@ -42,6 +44,10 @@ export default async function PoolsPage({ searchParams }: PageProps) {
               <strong className="text-emerald-400">0 % de frais pendant les 6 premiers mois</strong> (puis 0,5 % seulement). Équipées nativement de{' '}
               <strong className="text-white">Stratum V2</strong> et reliées à votre tableau de bord de rentabilité.
             </p>
+
+            <div className="pt-1">
+              <LaunchCountdown targetDateIso={launchDateIso} />
+            </div>
 
             <div className="pt-2 flex flex-wrap gap-3">
               <Link

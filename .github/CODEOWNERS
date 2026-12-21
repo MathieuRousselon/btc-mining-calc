@@ -1,0 +1,10 @@
+# Toutes les modifications proposées (y compris par un agent IA via PR)
+# exigeront ta validation explicite avant merge sur main.
+
+*                           MathieuRousselon
+/src/middleware.ts          MathieuRousselon
+/src/app/api/               MathieuRousselon
+/src/config/affiliates.ts   MathieuRousselon
+/src/data/pools.json        MathieuRousselon
+/.github/                   MathieuRousselon
+/agent/                     MathieuRousselon

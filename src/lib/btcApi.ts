@@ -1,15 +1,27 @@
 import { CoinId, NetworkData } from '@/types/mining';
 import { COINS } from '@/data/coins';
 
+// Ratio de secours relevé sur mempool.space le 26/12/2026 (évite EUR=88000 incohérent ou division par 0)
+const FALLBACK_USD_PER_EUR = 1.0694;
+
 async function fetchJsonSafe(url: string, revalidate = 90) {
   try {
-    const res = await fetch(url, { next: { revalidate } });
+    const res = await fetch(url, {
+      next: { revalidate },
+      signal: AbortSignal.timeout(8000),
+      headers: { Accept: 'application/json' },
+    });
     if (!res.ok) return null;
     return await res.json();
   } catch {
     return null;
   }
 }
+
+const positiveNumber = (val: unknown): number | null => {
+  const num = Number(val);
+  return Number.isFinite(num) && num > 0 ? num : null;
+};
 
 export async function getBitcoinNetworkData(): Promise<NetworkData> {
   const [
@@ -49,92 +61,112 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
     fetchJsonSafe('https://alph.2miners.com/api/stats', 90),
   ]);
 
-  const parse2MinersDiff = (stats: { nodes?: { difficulty?: string | number }[] } | null) => {
-    const raw = stats?.nodes?.[0]?.difficulty;
-    return raw ? Number(raw) : null;
-  };
+  const parse2MinersDiff = (stats: { nodes?: { difficulty?: string | number }[] } | null) =>
+    positiveNumber(stats?.nodes?.[0]?.difficulty);
 
-  const parse2MinersHashrate = (stats: { nodes?: { networkhashps?: string | number }[] } | null) => {
-    const raw = stats?.nodes?.[0]?.networkhashps;
-    return raw ? Number(raw) : null;
-  };
+  const parse2MinersHashrate = (stats: { nodes?: { networkhashps?: string | number }[] } | null) =>
+    positiveNumber(stats?.nodes?.[0]?.networkhashps);
 
-  const btcPriceUSD = prices?.USD ?? COINS.BTC.defaultPriceUSD;
-  const btcDiff = btcHashrate?.currentDifficulty ?? COINS.BTC.defaultDifficulty;
+  const liveBtcUsd = positiveNumber(prices?.USD);
+  const liveBtcEur = positiveNumber(prices?.EUR);
+  const liveBtcDiff = positiveNumber(btcHashrate?.currentDifficulty);
+  const liveBtcHashrate = positiveNumber(btcHashrate?.currentHashrate);
 
-  const kasDiff = kasNet?.difficulty ? Number(kasNet.difficulty) : COINS.KAS.defaultDifficulty;
-  const kasBlockReward = kasReward?.blockreward ? Number(kasReward.blockreward) : COINS.KAS.blockReward;
+  const btcPriceUSD = liveBtcUsd ?? COINS.BTC.defaultPriceUSD;
+  const btcPriceEUR = liveBtcEur ?? Number((btcPriceUSD / FALLBACK_USD_PER_EUR).toFixed(2));
+  const btcDiff = liveBtcDiff ?? COINS.BTC.defaultDifficulty;
+  const btcIsFullyLive = Boolean(liveBtcUsd && liveBtcEur && liveBtcDiff);
 
-  const ltcDiff = ltcHashrate?.currentDifficulty ? Number(ltcHashrate.currentDifficulty) : COINS.LTC.defaultDifficulty;
-  const dogeDiff = dogeStats?.data?.difficulty ? Number(dogeStats.data.difficulty) : 25000000;
+  const kasPrice = positiveNumber(altPrices?.kaspa?.usd);
+  const alphPrice = positiveNumber(altPrices?.alephium?.usd);
+  const ltcPrice = positiveNumber(altPrices?.litecoin?.usd);
+  const xmrPrice = positiveNumber(altPrices?.monero?.usd);
+  const zecPrice = positiveNumber(altPrices?.zcash?.usd);
+  const etcPrice = positiveNumber(altPrices?.['ethereum-classic']?.usd);
+  const rvnPrice = positiveNumber(altPrices?.ravencoin?.usd);
+  const ergPrice = positiveNumber(altPrices?.ergo?.usd);
 
-  const xmrDiff = parse2MinersDiff(xmrStats) ?? COINS.XMR.defaultDifficulty;
-  const zecDiff = parse2MinersDiff(zecStats) ?? COINS.ZEC.defaultDifficulty;
-  const etcDiff = parse2MinersDiff(etcStats) ?? COINS.ETC.defaultDifficulty;
-  const rvnDiff = parse2MinersDiff(rvnStats) ?? COINS.RVN.defaultDifficulty;
-  const ergDiff = parse2MinersDiff(ergStats) ?? COINS.ERG.defaultDifficulty;
+  const kasDiff = positiveNumber(kasNet?.difficulty) ?? COINS.KAS.defaultDifficulty;
+  const kasBlockReward = positiveNumber(kasReward?.blockreward) ?? COINS.KAS.blockReward;
+  const ltcDiff = positiveNumber(ltcHashrate?.currentDifficulty) ?? COINS.LTC.defaultDifficulty;
+  const dogeDiff = positiveNumber(dogeStats?.data?.difficulty) ?? 25000000;
 
-  const ergRewardRaw = ergBlocks?.items?.[0]?.minerReward;
-  const ergBlockReward = ergRewardRaw ? Number(ergRewardRaw) / 1e9 : COINS.ERG.blockReward;
+  const xmrDiffLive = parse2MinersDiff(xmrStats);
+  const zecDiffLive = parse2MinersDiff(zecStats);
+  const etcDiffLive = parse2MinersDiff(etcStats);
+  const rvnDiffLive = parse2MinersDiff(rvnStats);
+  const ergDiffLive = parse2MinersDiff(ergStats);
 
-  const alphHashrate = parse2MinersHashrate(alphStats) ?? COINS.ALPH.defaultNetworkHashrate;
-  const alphDiff = parse2MinersDiff(alphStats) ?? COINS.ALPH.defaultDifficulty;
+  const ergRewardRaw = positiveNumber(ergBlocks?.items?.[0]?.minerReward);
+  const ergBlockReward = ergRewardRaw ? ergRewardRaw / 1e9 : COINS.ERG.blockReward;
+
+  const alphHashrateLive = parse2MinersHashrate(alphStats);
+  const alphDiffLive = parse2MinersDiff(alphStats);
 
   const liveStatus: Record<CoinId, boolean> = {
-    BTC: Boolean(prices?.USD && btcHashrate?.currentDifficulty),
-    KAS: Boolean(altPrices?.kaspa?.usd && kasNet?.difficulty),
-    ALPH: Boolean(altPrices?.alephium?.usd && parse2MinersHashrate(alphStats)),
-    LTC: Boolean(altPrices?.litecoin?.usd && ltcHashrate?.currentDifficulty),
-    XMR: Boolean(altPrices?.monero?.usd && parse2MinersDiff(xmrStats)),
-    ZEC: Boolean(altPrices?.zcash?.usd && parse2MinersDiff(zecStats)),
-    ETC: Boolean(altPrices?.['ethereum-classic']?.usd && parse2MinersDiff(etcStats)),
-    RVN: Boolean(altPrices?.ravencoin?.usd && parse2MinersDiff(rvnStats)),
-    ERG: Boolean(altPrices?.ergo?.usd && parse2MinersDiff(ergStats)),
+    BTC: btcIsFullyLive,
+    KAS: Boolean(kasPrice && positiveNumber(kasNet?.difficulty)),
+    ALPH: Boolean(alphPrice && alphHashrateLive),
+    LTC: Boolean(ltcPrice && positiveNumber(ltcHashrate?.currentDifficulty)),
+    XMR: Boolean(xmrPrice && xmrDiffLive),
+    ZEC: Boolean(zecPrice && zecDiffLive),
+    ETC: Boolean(etcPrice && etcDiffLive),
+    RVN: Boolean(rvnPrice && rvnDiffLive),
+    ERG: Boolean(ergPrice && ergDiffLive),
   };
 
-  const updatedAt = prices?.time
-    ? new Date(prices.time * 1000).toLocaleTimeString('fr-FR', {
+  const updatedAt =
+    btcIsFullyLive && typeof prices?.time === 'number'
+      ? new Date(prices.time * 1000).toLocaleTimeString('fr-FR', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: 'Europe/Paris',
       })
-    : 'En direct';
+      : 'Mode secours (flux live indisponible)';
 
   return {
     btcPriceUSD,
-    btcPriceEUR: prices?.EUR ?? 88000,
+    btcPriceEUR,
     difficulty: btcDiff,
-    networkHashrateEH: btcHashrate?.currentHashrate ? btcHashrate.currentHashrate / 1e18 : 750,
-    difficultyChangePercent: btcDiffAdj?.difficultyChange ?? 0,
-    remainingBlocks: btcDiffAdj?.remainingBlocks ?? 1000,
+    networkHashrateEH: liveBtcHashrate
+      ? liveBtcHashrate / 1e18
+      : COINS.BTC.defaultNetworkHashrate / 1e18,
+    difficultyChangePercent:
+      typeof btcDiffAdj?.difficultyChange === 'number' && Number.isFinite(btcDiffAdj.difficultyChange)
+        ? btcDiffAdj.difficultyChange
+        : 0,
+    remainingBlocks:
+      typeof btcDiffAdj?.remainingBlocks === 'number' && Number.isFinite(btcDiffAdj.remainingBlocks)
+        ? btcDiffAdj.remainingBlocks
+        : 0,
     blockReward: COINS.BTC.blockReward,
     updatedAt,
     prices: {
       BTC: btcPriceUSD,
-      KAS: altPrices?.kaspa?.usd ?? COINS.KAS.defaultPriceUSD,
-      ALPH: altPrices?.alephium?.usd ?? COINS.ALPH.defaultPriceUSD,
-      LTC: altPrices?.litecoin?.usd ?? COINS.LTC.defaultPriceUSD,
-      XMR: altPrices?.monero?.usd ?? COINS.XMR.defaultPriceUSD,
-      ZEC: altPrices?.zcash?.usd ?? COINS.ZEC.defaultPriceUSD,
-      ETC: altPrices?.['ethereum-classic']?.usd ?? COINS.ETC.defaultPriceUSD,
-      RVN: altPrices?.ravencoin?.usd ?? COINS.RVN.defaultPriceUSD,
-      ERG: altPrices?.ergo?.usd ?? COINS.ERG.defaultPriceUSD,
+      KAS: kasPrice ?? COINS.KAS.defaultPriceUSD,
+      ALPH: alphPrice ?? COINS.ALPH.defaultPriceUSD,
+      LTC: ltcPrice ?? COINS.LTC.defaultPriceUSD,
+      XMR: xmrPrice ?? COINS.XMR.defaultPriceUSD,
+      ZEC: zecPrice ?? COINS.ZEC.defaultPriceUSD,
+      ETC: etcPrice ?? COINS.ETC.defaultPriceUSD,
+      RVN: rvnPrice ?? COINS.RVN.defaultPriceUSD,
+      ERG: ergPrice ?? COINS.ERG.defaultPriceUSD,
     },
-    dogePriceUSD: altPrices?.dogecoin?.usd ?? 0.20,
+    dogePriceUSD: positiveNumber(altPrices?.dogecoin?.usd) ?? 0.20,
     difficulties: {
       BTC: btcDiff,
       KAS: kasDiff,
-      ALPH: alphDiff,
+      ALPH: alphDiffLive ?? COINS.ALPH.defaultDifficulty,
       LTC: ltcDiff,
-      XMR: xmrDiff,
-      ZEC: zecDiff,
-      ETC: etcDiff,
-      RVN: rvnDiff,
-      ERG: ergDiff,
+      XMR: xmrDiffLive ?? COINS.XMR.defaultDifficulty,
+      ZEC: zecDiffLive ?? COINS.ZEC.defaultDifficulty,
+      ETC: etcDiffLive ?? COINS.ETC.defaultDifficulty,
+      RVN: rvnDiffLive ?? COINS.RVN.defaultDifficulty,
+      ERG: ergDiffLive ?? COINS.ERG.defaultDifficulty,
     },
     dogeDifficulty: dogeDiff,
     networkHashrates: {
-      ALPH: alphHashrate,
+      ALPH: alphHashrateLive ?? COINS.ALPH.defaultNetworkHashrate,
     },
     blockRewards: {
       BTC: COINS.BTC.blockReward,

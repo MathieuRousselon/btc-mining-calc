@@ -1,0 +1,93 @@
+import { Metadata } from 'next';
+import { SITE_CONFIG } from '@/config/brand';
+import {
+  ENERGY_SOURCE_REFERENCES,
+  FINANCIAL_DISCLAIMER,
+} from '@/config/energySources';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/mentions-legales' },
+  title: 'Mentions légales, Sources & Avertissement financier',
+  description:
+    'Mentions légales françaises, avertissement financier, transparence d’affiliation et sources des tarifs électriques utilisés.',
+};
+
+export default function MentionsLegalesPage() {
+  return (
+    <main className="py-10 px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto space-y-8 bg-white rounded-3xl border border-slate-200 p-8 sm:p-10">
+        <header className="space-y-2 border-b border-slate-100 pb-5">
+          <h1 className="text-3xl font-extrabold text-slate-900">
+            Mentions légales &amp; Sources
+          </h1>
+          <p className="text-xs text-slate-500">
+            Complète les champs entre crochets [À REMPLIR] avant la mise en ligne publique sur ton domaine définitif (conformité LCEN — France).
+          </p>
+        </header>
+
+        <section className="space-y-2 text-sm text-slate-700">
+          <h2 className="text-lg font-extrabold text-slate-900">1. Éditeur du site</h2>
+          <p>
+            Site : <strong>{SITE_CONFIG.name}</strong> ({SITE_CONFIG.url})
+            <br />
+            Directeur de publication : [À REMPLIR — Prénom Nom ou raison sociale]
+            <br />
+            Statut : [À REMPLIR — Projet étudiant / particulier à but non commercial, ou micro-entreprise + SIREN]
+            <br />
+            Contact : {SITE_CONFIG.contactEmail}
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm text-slate-700">
+          <h2 className="text-lg font-extrabold text-slate-900">2. Hébergement</h2>
+          <p>
+            Frontend hébergé par <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (https://vercel.com).
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm text-slate-700">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            3. Avertissement financier &amp; absence de garantie
+          </h2>
+          <p className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
+            {FINANCIAL_DISCLAIMER}
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm text-slate-700">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            4. Liens d&apos;affiliation (transparence)
+          </h2>
+          <p>
+            Certains liens vers des revendeurs de matériel, portefeuilles matériels, plateformes ou hébergeurs peuvent être des liens affiliés. Si un achat est effectué via ces liens, une commission peut être perçue sans surcoût pour l&apos;utilisateur. Les classements et calculs restent indépendants.
+          </p>
+        </section>
+
+        <section className="space-y-3 text-sm text-slate-700">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            5. Sources des tarifs électriques et données réseau
+          </h2>
+          <ul className="space-y-2 text-xs">
+            {ENERGY_SOURCE_REFERENCES.map((src) => (
+              <li
+                key={src.scope}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-0.5"
+              >
+                <div className="font-bold text-slate-900">{src.scope}</div>
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-700 underline break-all"
+                >
+                  {src.label}
+                </a>
+                <p className="text-slate-600">{src.note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+  );
+}

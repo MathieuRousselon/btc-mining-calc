@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getMaintenanceState } from '@/lib/maintenance';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default async function MaintenancePage() {
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          HashAtlas revient dans quelques instants
+          Le site revient dans quelques instants
         </h1>
 
         <p className="text-slate-300 text-sm leading-relaxed">
@@ -36,13 +37,13 @@ export default async function MaintenancePage() {
         </p>
 
         <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>Infrastructure Pool 0 % Frais</span>
-          <a
+          <span>Maintenance planifiée</span>
+          <Link
             href="/"
             className="text-amber-400 hover:text-amber-300 font-semibold transition"
           >
             Réessayer l&apos;accès →
-          </a>
+          </Link>
         </div>
       </div>
     </main>

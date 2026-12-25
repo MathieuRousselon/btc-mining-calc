@@ -1,0 +1,346 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  classifyRoi,
+  compareMinerVsDca,
+  dailyBtcFromSha256,
+} from '@/lib/miningMath';
+import { AFFILIATE_CONFIG } from '@/config/affiliates';
+import ShareSimButton from '@/components/ShareSimButton';
+
+interface Props {
+  initialBtcPriceUSD: number | null;
+  initialDifficulty: number | null;
+  initialBlockRewardBTC: number | null;
+  initialBlockHeight: number | null;
+  initialKwhUSD?: string;
+  initialHashrateTH?: string;
+  initialWatts?: string;
+  initialHwCostUSD?: string;
+  initialHalving?: boolean;
+}
+
+export default function MinerVsDcaTool({
+  initialBtcPriceUSD,
+  initialDifficulty,
+  initialBlockRewardBTC,
+  initialBlockHeight,
+  initialKwhUSD = '0.17',
+  initialHashrateTH = '200',
+  initialWatts = '3500',
+  initialHwCostUSD = '3000',
+  initialHalving = true,
+}: Props) {
+  const [hwCostUSD, setHwCostUSD] = useState(initialHwCostUSD);
+  const [hashrateTH, setHashrateTH] = useState(initialHashrateTH);
+  const [watts, setWatts] = useState(initialWatts);
+  const [kwhUSD, setKwhUSD] = useState(initialKwhUSD);
+  const [poolFeePct, setPoolFeePct] = useState('1');
+  const [horizonYears, setHorizonYears] = useState('3');
+  const [includeHalving2028, setIncludeHalving2028] = useState(initialHalving);
+  const [diffGrowthPct, setDiffGrowthPct] = useState('15');
+  const [btcStartUSD, setBtcStartUSD] = useState(
+    initialBtcPriceUSD ? String(Math.round(initialBtcPriceUSD)) : ''
+  );
+  const [btcEndUSD, setBtcEndUSD] = useState(
+    initialBtcPriceUSD ? String(Math.round(initialBtcPriceUSD)) : ''
+  );
+  const [difficultyStr, setDifficultyStr] = useState(
+    initialDifficulty ? String(Math.round(initialDifficulty)) : ''
+  );
+
+  const numHw = Number(hwCostUSD) || 0;
+  const numHash = Number(hashrateTH) || 0;
+  const numWatts = Number(watts) || 0;
+  const numKwh = Number(kwhUSD) || 0;
+  const numFee = Number(poolFeePct) || 0;
+  const numHorizonDays = Math.max(30, Math.round((Number(horizonYears) || 1) * 365));
+  const numDiffGrowth = Number(diffGrowthPct) || 0;
+  const numStart = Number(btcStartUSD) || 0;
+  const numEnd = Number(btcEndUSD) || numStart;
+  const numDiff = Number(difficultyStr) || 0;
+  const reward = initialBlockRewardBTC ?? 3.125;
+  const height = initialBlockHeight ?? 900_000;
+
+  const ready = numStart > 0 && numDiff > 0 && numHash > 0;
+  const result = ready
+    ? compareMinerVsDca({
+        hardwareCostUSD: numHw,
+        hashrateTH: numHash,
+        powerWatts: numWatts,
+        electricityUSDPerKwh: numKwh,
+        poolFeePercent: numFee,
+        btcStartPriceUSD: numStart,
+        btcEndPriceUSD: numEnd,
+        difficulty: numDiff,
+        blockRewardBTC: reward,
+        currentBlockHeight: height,
+        horizonDays: numHorizonDays,
+        includeHalving2028,
+        annualDifficultyGrowthPct: numDiffGrowth,
+      })
+    : null;
+
+  const spotDailyBtc = ready ? dailyBtcFromSha256(numHash, numDiff, reward, numFee) : 0;
+  const spotDailyPowerCost = ((numWatts * 24) / 1000) * numKwh;
+  const spotDailyProfit = spotDailyBtc * numStart - spotDailyPowerCost;
+  const spotRoiDays = spotDailyProfit > 0 ? numHw / spotDailyProfit : null;
+  const roiInfo = classifyRoi(spotRoiDays);
+
+  return (
+    <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
+            Comparatif honnête
+          </span>
+          <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
+            Miner vs Acheter du Bitcoin (DCA)
+          </h2>
+          <p className="text-xs text-slate-600 mt-1">
+            Compare l&apos;achat d&apos;un ASIC + factures d&apos;électricité face à l&apos;achat direct du même montant en BTC.
+          </p>
+        </div>
+
+        <ShareSimButton
+          basePath="/outils"
+          params={{
+            kwh: kwhUSD,
+            hashrate: hashrateTH,
+            watts,
+            hw: hwCostUSD,
+            halving: includeHalving2028 ? '1' : '0',
+          }}
+        />
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Prix machine ($ USD)</span>
+          <input
+            type="number"
+            min="0"
+            value={hwCostUSD}
+            onChange={(e) => setHwCostUSD(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Hashrate (TH/s)</span>
+          <input
+            type="number"
+            min="0"
+            step="0.1"
+            value={hashrateTH}
+            onChange={(e) => setHashrateTH(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Puissance (Watts)</span>
+          <input
+            type="number"
+            min="0"
+            value={watts}
+            onChange={(e) => setWatts(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Coût élec ($/kWh)</span>
+          <input
+            type="number"
+            min="0"
+            step="0.001"
+            value={kwhUSD}
+            onChange={(e) => setKwhUSD(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Cours BTC départ ($)</span>
+          <input
+            type="number"
+            min="1"
+            placeholder="Ex: cours live"
+            value={btcStartUSD}
+            onChange={(e) => setBtcStartUSD(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Cours BTC fin de période ($)</span>
+          <input
+            type="number"
+            min="1"
+            placeholder="Ex: cours cible"
+            value={btcEndUSD}
+            onChange={(e) => setBtcEndUSD(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Difficulté réseau</span>
+          <input
+            type="number"
+            min="1"
+            placeholder="Auto si API live OK"
+            value={difficultyStr}
+            onChange={(e) => setDifficultyStr(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="font-semibold text-slate-700">Frais pool (%) / Horizon (ans)</span>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={poolFeePct}
+              onChange={(e) => setPoolFeePct(e.target.value)}
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+            />
+            <input
+              type="number"
+              min="0.5"
+              max="10"
+              step="0.5"
+              value={horizonYears}
+              onChange={(e) => setHorizonYears(e.target.value)}
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
+            />
+          </div>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-6 text-xs bg-slate-50 rounded-xl p-4 border border-slate-200">
+        <label className="inline-flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={includeHalving2028}
+            onChange={(e) => setIncludeHalving2028(e.target.checked)}
+            className="rounded border-slate-300"
+          />
+          <span>Inclure le Halving 2028 (3,125 → 1,5625 BTC au bloc 1 050 000)</span>
+        </label>
+
+        <label className="inline-flex items-center gap-2 font-semibold text-slate-700">
+          <span>Croissance difficulté/an :</span>
+          <select
+            value={diffGrowthPct}
+            onChange={(e) => setDiffGrowthPct(e.target.value)}
+            className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-mono"
+          >
+            <option value="0">0 % (stable)</option>
+            <option value="15">+15 % / an</option>
+            <option value="30">+30 % / an</option>
+            <option value="50">+50 % / an</option>
+          </select>
+        </label>
+      </div>
+
+      {!ready ? (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
+          Renseigne le cours BTC et la difficulté réseau (si le flux API live n&apos;a pas répondu) pour calculer la comparaison.
+        </div>
+      ) : (
+        result && (
+          <div className="space-y-4">
+            <div
+              className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
+                roiInfo.status === 'healthy'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : roiInfo.status === 'caution'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
+              }`}
+            >
+              Amortissement machine instantané (hors hausse de difficulté &amp; revente) : {roiInfo.label}
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-slate-200 p-5 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Scénario 1 — Miner ({horizonYears} ans)
+                </div>
+                <div className="text-2xl font-mono font-extrabold text-slate-900">
+                  {result.minedBtc.toFixed(6)} BTC
+                </div>
+                <div className="text-xs text-slate-600 space-y-1">
+                  <div>Valeur fin de période : ${Math.round(result.miningFinalValueUSD).toLocaleString('fr-FR')}</div>
+                  <div>Coût total (machine + élec) : ${Math.round(result.totalMiningSpendUSD).toLocaleString('fr-FR')}</div>
+                  <div>
+                    Prix de revient / BTC :{' '}
+                    {result.miningEffectiveCostPerBtcUSD
+                      ? `$${Math.round(result.miningEffectiveCostPerBtcUSD).toLocaleString('fr-FR')}`
+                      : '—'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-900 bg-slate-900 text-white p-5 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Scénario 2 — Acheter du BTC (Spot + DCA élec)
+                </div>
+                <div className="text-2xl font-mono font-extrabold">
+                  {result.dcaBtcBought.toFixed(6)} BTC
+                </div>
+                <div className="text-xs text-slate-300 space-y-1">
+                  <div>Valeur fin de période : ${Math.round(result.dcaFinalValueUSD).toLocaleString('fr-FR')}</div>
+                  <div>
+                    Même budget investi : ${Math.round(result.totalMiningSpendUSD).toLocaleString('fr-FR')} (sans bruit ni panne)
+                  </div>
+                  <div className="font-bold text-amber-300 pt-1">
+                    Verdict :{' '}
+                    {result.verdict === 'mining'
+                      ? `Miner accumule +${result.btcDifference.toFixed(6)} BTC`
+                      : result.verdict === 'buying'
+                        ? `Acheter (DCA) accumule +${Math.abs(result.btcDifference).toFixed(6)} BTC`
+                        : 'Égalité parfaite'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {result.halvingAppliedAtDay !== null && (
+              <p className="text-[11px] text-slate-500">
+                Halving 2028 simulé à partir du jour {result.halvingAppliedAtDay} (estimation à 10 min/bloc depuis la hauteur {height.toLocaleString('fr-FR')}).
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-3 pt-1 text-xs">
+              <a
+                href={AFFILIATE_CONFIG.ledgerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-700 transition"
+              >
+                Sécuriser ses BTC (Ledger)
+              </a>
+              <a
+                href={AFFILIATE_CONFIG.trezorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-800 font-bold hover:bg-slate-50 transition"
+              >
+                Sécuriser ses BTC (Trezor)
+              </a>
+              {AFFILIATE_CONFIG.exchangeDcaUrl && (
+                <a
+                  href={AFFILIATE_CONFIG.exchangeDcaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition"
+                >
+                  Plateforme DCA recommandée
+                </a>
+              )}
+            </div>
+          </div>
+        )
+      )}
+    </section>
+  );
+}

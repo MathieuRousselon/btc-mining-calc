@@ -2,10 +2,10 @@
   {
     "code": "FR",
     "name": "France",
-    "residentialKwhUSD": 0.27,
+    "residentialKwhUSD": 0.214,
     "industrialKwhUSD": 0.14,
     "legalStatus": "legal",
-    "notes": "Tarif résidentiel élevé (EDF). Tarif industriel ou surplus solaire requis pour approcher l'équilibre."
+    "notes": "Tarif Bleu Base EDF ~0,2001 €/kWh TTC (HC ~0,1589 €/kWh, réf. audit 26/12/2026 converti à 1.0694 USD/EUR). À vérifier sur particulier.edf.fr."
   },
   {
     "code": "DE",

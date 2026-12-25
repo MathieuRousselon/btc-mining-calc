@@ -4,8 +4,12 @@ import { Metadata } from 'next';
 import countriesData from '@/data/countries.json';
 import asicsData from '@/data/asics.json';
 import { COINS } from '@/data/coins';
+import { SITE_CONFIG } from '@/config/brand';
 import { getBitcoinNetworkData } from '@/lib/btcApi';
 import { calculateMiningProfitability } from '@/lib/calculator';
+import { classifyRoi } from '@/lib/miningMath';
+import CountrySeoSection from '@/components/CountrySeoSection';
+import FinancialDisclaimer from '@/components/FinancialDisclaimer';
 import { AsicMiner, CountryData } from '@/types/mining';
 
 interface PageProps {
@@ -45,55 +49,22 @@ export default async function CountryPage({ params }: PageProps) {
 
   const network = await getBitcoinNetworkData();
   const asics = asicsData as AsicMiner[];
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://btc-mining-calc.vercel.app';
 
-  const legalLabel =
-    country.legalStatus === 'banned'
-      ? 'officiellement interdit'
-      : country.legalStatus === 'restricted'
-        ? 'soumis à des restrictions réglementaires ou énergétiques'
-        : 'autorisé';
-
-  const jsonLd = {
+  const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
+    '@type': 'BreadcrumbList',
+    itemListElement: [
       {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Simulateur Mondial',
-            item: siteUrl,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: `Minage Crypto ${country.name}`,
-            item: `${siteUrl}/country/${country.code.toLowerCase()}`,
-          },
-        ],
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Simulateur Mondial',
+        item: SITE_CONFIG.url,
       },
       {
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: `Quel est le prix de l'électricité pour miner de la crypto en ${country.name} ?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `En ${country.name} (${country.code}), le tarif électrique moyen est estimé à $${country.industrialKwhUSD}/kWh pour un contrat industriel et $${country.residentialKwhUSD}/kWh pour un compteur résidentiel.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `Le minage de Bitcoin et de cryptomonnaies est-il légal en ${country.name} ?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Dans ce pays, le minage de cryptomonnaies est ${legalLabel}. ${country.notes}`,
-            },
-          },
-        ],
+        '@type': 'ListItem',
+        position: 2,
+        name: `Minage Crypto ${country.name}`,
+        item: `${SITE_CONFIG.url}/country/${country.code.toLowerCase()}`,
       },
     ],
   };
@@ -102,11 +73,16 @@ export default async function CountryPage({ params }: PageProps) {
     <main className="py-10 px-4 sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+        }}
       />
 
       <div className="max-w-4xl mx-auto space-y-6">
-        <Link href="/" className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900"
+        >
           ← Retour au simulateur global
         </Link>
 
@@ -150,19 +126,26 @@ export default async function CountryPage({ params }: PageProps) {
             <span className="font-extrabold text-slate-900 text-sm sm:text-base">
               Rentabilité par machine (Tarif Industriel : ${country.industrialKwhUSD}/kWh)
             </span>
-            <Link
-              href="/pools"
-              className="text-xs font-bold text-amber-700 hover:underline"
-            >
-              Optimiser avec nos pools à 0 % (6 mois offerts) →
+            <Link href="/pools" className="text-xs font-bold text-amber-700 hover:underline">
+              Comparer les pools &amp; le hosting →
             </Link>
           </div>
           <div className="divide-y divide-slate-100">
             {asics.map((asic) => {
               const coin = COINS[asic.coin];
-              const res = calculateMiningProfitability(asic, country.industrialKwhUSD, 1, network);
+              const res = calculateMiningProfitability(
+                asic,
+                country.industrialKwhUSD,
+                1,
+                network
+              );
+              const roiInfo = classifyRoi(res.roiDays ?? null);
+
               return (
-                <div key={asic.id} className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                <div
+                  key={asic.id}
+                  className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900 text-sm">{asic.name}</span>
@@ -177,14 +160,22 @@ export default async function CountryPage({ params }: PageProps) {
                   </div>
                   <div className="text-right">
                     <div
-                      className={`text-base sm:text-lg font-mono font-extrabold ${
-                        res.isProfitable ? 'text-emerald-600' : 'text-rose-600'
-                      }`}
+                      className={`text-base sm:text-lg font-mono font-extrabold ${res.isProfitable ? 'text-emerald-600' : 'text-rose-600'
+                        }`}
                     >
                       {res.monthlyProfitUSD >= 0 ? '+' : ''}${res.monthlyProfitUSD.toFixed(2)} / mois
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {res.roiDays ? `ROI : ${res.roiDays} jours` : 'Déficitaire'}
+                    <div
+                      className={`text-xs ${roiInfo.status === 'obsolescence_risk'
+                          ? 'text-amber-700 font-semibold'
+                          : 'text-slate-500'
+                        }`}
+                    >
+                      {res.roiDays
+                        ? roiInfo.status === 'obsolescence_risk'
+                          ? `ROI > 4 ans (${res.roiDays} j — risque obsolescence)`
+                          : `ROI : ${res.roiDays} jours`
+                        : 'Déficitaire'}
                     </div>
                   </div>
                 </div>
@@ -192,6 +183,10 @@ export default async function CountryPage({ params }: PageProps) {
             })}
           </div>
         </div>
+
+        <CountrySeoSection countryCode={country.code} countryName={country.name} />
+
+        <FinancialDisclaimer />
       </div>
     </main>
   );

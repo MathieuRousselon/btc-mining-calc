@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import TelemetryTracker from '@/components/TelemetryTracker';
+import { SITE_CONFIG } from '@/config/brand';
+import { buildWebsiteJsonLd } from '@/lib/seoSchemas';
 import './globals.css';
 
 const geistSans = Geist({
@@ -15,43 +17,37 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://btc-mining-calc.vercel.app';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: 'HashAtlas — Simulateur Rentabilité Minage Crypto & Pools 0 % Frais',
-    template: '%s | HashAtlas',
+    default: `${SITE_CONFIG.shortName} — Simulateur Rentabilité Minage Crypto & Outils Solo`,
+    template: `%s | ${SITE_CONFIG.shortName}`,
   },
-  description:
-    'Calculateur de rentabilité du minage crypto en temps réel sur 9 algorithmes PoW (Bitcoin, Kaspa, Alephium, Litecoin, Monero, Ravencoin) et 170+ pays. Pools Stratum V2 à 0 % de frais pendant 6 mois.',
+  description: SITE_CONFIG.description,
   keywords: [
     'calculateur minage crypto',
     'rentabilité minage bitcoin',
-    'simulateur minage asic',
-    'minage kaspa rentabilité',
-    'pool minage 0 frais',
-    'stratum v2 pool',
+    'miner vs acheter bitcoin dca',
+    'tarif edf minage france tempo hc',
+    'loterie solo mining bitaxe',
+    'comparateur pools bitcoin stratum v2',
     'coût électricité minage pays',
-    'amortissement antminer s21',
   ],
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    locale: 'fr_FR',
-    url: siteUrl,
-    siteName: 'HashAtlas',
-    title: 'HashAtlas — Où est-il rentable de miner de la Crypto ?',
-    description:
-      'Simulez votre cashflow net, votre ROI matériel et votre récupération de chaleur sur 170+ pays en temps réel. Pools 0 % de frais pendant 6 mois.',
+    locale: SITE_CONFIG.locale,
+    url: SITE_CONFIG.url,
+    siteName: SITE_CONFIG.shortName,
+    title: `${SITE_CONFIG.shortName} — Où est-il rentable de miner de la Crypto ?`,
+    description: SITE_CONFIG.description,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HashAtlas — Simulateur Rentabilité Minage Crypto & Pools 0 % Frais',
-    description:
-      'Calculateur temps réel 9 cryptos PoW • 170+ pays • Pools Stratum V2 à 0 % pendant 6 mois.',
+    title: `${SITE_CONFIG.shortName} — Simulateur Minage Crypto, DCA & Solo`,
+    description: SITE_CONFIG.description,
   },
   robots: {
     index: true,
@@ -73,11 +69,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const websiteSchema = buildWebsiteJsonLd();
+
   return (
     <html lang="fr">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c'),
+          }}
+        />
         <TelemetryTracker />
         <Navbar />
         <div className="flex-1">{children}</div>

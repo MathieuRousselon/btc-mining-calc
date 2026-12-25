@@ -1,14 +1,13 @@
 import { MetadataRoute } from 'next';
+import { SITE_CONFIG } from '@/config/brand';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hashatlas.io';
-
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: ['/api/', '/maintenance'],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
   };
 }

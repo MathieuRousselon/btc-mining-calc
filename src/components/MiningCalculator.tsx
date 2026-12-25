@@ -8,6 +8,7 @@ import { calculateMiningProfitability } from '@/lib/calculator';
 import { AFFILIATE_CONFIG, formatAffiliateUrl } from '@/config/affiliates';
 import WorldMap from '@/components/WorldMap';
 import { trackEvent } from '@/lib/track';
+import { classifyRoi } from '@/lib/miningMath';
 
 interface Props {
   asics: AsicMiner[];
@@ -261,11 +262,10 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
             <button
               key={coinKey}
               onClick={() => handleCoinChange(coinKey)}
-              className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center flex flex-col items-center gap-1 ${
-                isActive
-                  ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900/15'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
+              className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center flex flex-col items-center gap-1 ${isActive
+                ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900/15'
+                : 'text-slate-700 hover:bg-slate-50'
+                }`}
             >
               <span className="tracking-tight">{c.symbol}</span>
               <span
@@ -358,22 +358,20 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <button
                 type="button"
                 onClick={() => handleTariffChange('residential')}
-                className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                  tariffType === 'residential'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`px-3 py-1 rounded-lg transition cursor-pointer ${tariffType === 'residential'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 Résidentiel
               </button>
               <button
                 type="button"
                 onClick={() => handleTariffChange('industrial')}
-                className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                  tariffType === 'industrial'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`px-3 py-1 rounded-lg transition cursor-pointer ${tariffType === 'industrial'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 Industriel / Ferme
               </button>
@@ -525,11 +523,10 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <button
                 type="button"
                 onClick={() => handlePoolModeChange('standard')}
-                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
-                  poolMode === 'standard'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${poolMode === 'standard'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
               >
                 <div className="text-xs font-bold">Pool Classique</div>
                 <div className={`text-[10px] ${poolMode === 'standard' ? 'text-slate-300' : 'text-slate-500'}`}>
@@ -540,28 +537,26 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <button
                 type="button"
                 onClick={() => handlePoolModeChange('our_pool')}
-                className={`p-2.5 rounded-xl border text-left transition cursor-pointer relative ${
-                  poolMode === 'our_pool'
-                    ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-xs'
-                    : 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100/70'
-                }`}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer relative ${poolMode === 'our_pool'
+                  ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-xs'
+                  : 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100/70'
+                  }`}
               >
                 <div className="text-xs font-extrabold flex items-center gap-1">
                   <span>Notre Pool</span>
                 </div>
                 <div className={`text-[10px] font-semibold ${poolMode === 'our_pool' ? 'text-slate-900' : 'text-amber-800'}`}>
-                  0% • 6 mois offerts
+                  Simulation 0 % frais
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePoolModeChange('solo')}
-                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
-                  poolMode === 'solo'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${poolMode === 'solo'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
               >
                 <div className="text-xs font-bold">Solo Mining</div>
                 <div className={`text-[10px] ${poolMode === 'solo' ? 'text-slate-300' : 'text-slate-500'}`}>
@@ -650,21 +645,19 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
 
         {/* Panneau des résultats avec amortissement matériel */}
         <div
-          className={`p-6 rounded-2xl border-2 flex flex-col justify-between shadow-xs ${
-            result.isProfitable
-              ? 'bg-gradient-to-b from-emerald-50/80 to-white border-emerald-500/80'
-              : 'bg-gradient-to-b from-rose-50/80 to-white border-rose-500/80'
-          }`}
+          className={`p-6 rounded-2xl border-2 flex flex-col justify-between shadow-xs ${result.isProfitable
+            ? 'bg-gradient-to-b from-emerald-50/80 to-white border-emerald-500/80'
+            : 'bg-gradient-to-b from-rose-50/80 to-white border-rose-500/80'
+            }`}
         >
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-extrabold text-slate-900">2. Verdict &amp; Amortissement</h2>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${
-                  result.isProfitable
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-rose-600 text-white'
-                }`}
+                className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${result.isProfitable
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-rose-600 text-white'
+                  }`}
               >
                 {result.isProfitable
                   ? result.roiDays
@@ -700,9 +693,8 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               </div>
               <div className="text-right">
                 <div
-                  className={`text-2xl font-mono font-extrabold tabular-nums ${
-                    result.isProfitable ? 'text-emerald-600' : 'text-rose-600'
-                  }`}
+                  className={`text-2xl font-mono font-extrabold tabular-nums ${result.isProfitable ? 'text-emerald-600' : 'text-rose-600'
+                    }`}
                 >
                   {result.monthlyProfitUSD >= 0 ? '+' : ''}${result.monthlyProfitUSD.toFixed(2)}
                 </div>
@@ -726,12 +718,17 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <div className="flex justify-between items-center">
                 <span className="text-slate-600">Machine remboursée au bout de :</span>
                 <span
-                  className={`font-mono font-extrabold text-sm ${
-                    result.roiDays ? 'text-blue-700' : 'text-rose-600'
-                  }`}
+                  className={`font-mono font-extrabold text-sm ${!result.roiDays
+                    ? 'text-rose-600'
+                    : classifyRoi(result.roiDays).status === 'obsolescence_risk'
+                      ? 'text-amber-700'
+                      : 'text-blue-700'
+                    }`}
                 >
                   {result.roiDays
-                    ? `${result.roiDays} jours (${(result.roiDays / 30.42).toFixed(1).replace('.', ',')} mois)`
+                    ? classifyRoi(result.roiDays).status === 'obsolescence_risk'
+                      ? `> 4 ans (${result.roiDays} j — risque obsolescence)`
+                      : `${result.roiDays} jours (${(result.roiDays / 30.42).toFixed(1).replace('.', ',')} mois)`
                     : 'Jamais (à perte)'}
                 </span>
               </div>
@@ -740,9 +737,8 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   Bénéfice réel An 1 (machine déduite) :
                 </span>
                 <span
-                  className={`font-mono font-extrabold text-sm ${
-                    result.netProfitAfter1YearUSD >= 0 ? 'text-emerald-700' : 'text-rose-700'
-                  }`}
+                  className={`font-mono font-extrabold text-sm ${result.netProfitAfter1YearUSD >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                    }`}
                 >
                   {result.netProfitAfter1YearUSD >= 0 ? '+' : ''}$
                   {result.netProfitAfter1YearUSD.toFixed(2)}
@@ -824,14 +820,14 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   <div className="text-xs text-slate-200">
                     {ourPoolBonusYearlyUSD > 1 ? (
                       <>
-                        Économisez{' '}
+                        Écart estimé :{' '}
                         <strong className="text-emerald-400">
-                          +${ourPoolBonusYearlyUSD.toFixed(2)}/an
+                          +{(ourPoolBonusYearlyUSD / 2).toFixed(2)} $
                         </strong>{' '}
-                        avec nos pools à 0 % pendant 6 mois
+                        sur 6 mois (scénario 0 % frais)
                       </>
                     ) : (
-                      <>Préparez la connexion de votre {selectedAsic.name}</>
+                      <>Comparer les pools pour votre {selectedAsic.name}</>
                     )}
                   </div>
                 </div>
@@ -859,7 +855,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 className="block text-center text-xs text-slate-600 hover:text-slate-950 bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border border-slate-200 transition"
               >
                 Trop cher chez vous ? Hébergez au{' '}
-                <strong>Paraguay ($0.042/kWh)</strong> →
+                <strong>Paraguay (tarif industriel estimé : $0.042/kWh — hors frais hosting)</strong> →
               </a>
             )}
           </div>
@@ -939,9 +935,8 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                     <tr
                       key={country.code}
                       onClick={() => handleCountryChange(country.code)}
-                      className={`cursor-pointer transition ${
-                        isCurrent ? 'bg-amber-50/50' : 'hover:bg-slate-50'
-                      }`}
+                      className={`cursor-pointer transition ${isCurrent ? 'bg-amber-50/50' : 'hover:bg-slate-50'
+                        }`}
                     >
                       <td className="p-4 font-semibold text-slate-900 flex items-center gap-2">
                         <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
@@ -951,9 +946,8 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                       </td>
                       <td className="p-4 font-mono text-slate-600">${kwh}</td>
                       <td
-                        className={`p-4 font-mono font-bold ${
-                          sim.isProfitable ? 'text-emerald-600' : 'text-rose-600'
-                        }`}
+                        className={`p-4 font-mono font-bold ${sim.isProfitable ? 'text-emerald-600' : 'text-rose-600'
+                          }`}
                       >
                         {sim.monthlyProfitUSD >= 0 ? '+' : ''}${sim.monthlyProfitUSD.toFixed(2)}{' '}
                         <span className="text-xs font-normal opacity-80">

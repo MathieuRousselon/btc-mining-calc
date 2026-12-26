@@ -31,8 +31,9 @@ export default function MentionsLegalesPage() {
             Directeur de publication : {process.env.SITE_PUBLISHER || "Mathieu Rousselon"}
             <br />
             Présentation : {process.env.SITE_LEGAL_STATUS || "Étudiant"}
-            <br />
-            Contact : {SITE_CONFIG.contactEmail}
+            {SITE_CONFIG.contactEmail && (
+              <><br />Contact : <a className="underline" href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a></>
+            )}
           </p>
         </section>
 

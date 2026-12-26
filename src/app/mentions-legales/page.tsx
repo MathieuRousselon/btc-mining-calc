@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/mentions-legales' },
   title: 'Mentions légales, Sources & Avertissement financier',
   description:
-    'Mentions légales françaises, avertissement financier, transparence d’affiliation et sources des tarifs électriques utilisés.',
+    'Mentions légales françaises, avertissement financier, confidentialité et sources des tarifs électriques utilisés.',
 };
 
 export default function MentionsLegalesPage() {
@@ -20,9 +20,7 @@ export default function MentionsLegalesPage() {
           <h1 className="text-3xl font-extrabold text-slate-900">
             Mentions légales &amp; Sources
           </h1>
-          <p className="text-xs text-slate-500">
-            Complète les champs entre crochets [À REMPLIR] avant la mise en ligne publique sur ton domaine définitif (conformité LCEN — France).
-          </p>
+
         </header>
 
         <section className="space-y-2 text-sm text-slate-700">
@@ -30,9 +28,9 @@ export default function MentionsLegalesPage() {
           <p>
             Site : <strong>{SITE_CONFIG.name}</strong> ({SITE_CONFIG.url})
             <br />
-            Directeur de publication : [À REMPLIR — Prénom Nom ou raison sociale]
+            Directeur de publication : {process.env.SITE_PUBLISHER || "Mathieu Rousselon"}
             <br />
-            Statut : [À REMPLIR — Projet étudiant / particulier à but non commercial, ou micro-entreprise + SIREN]
+            Présentation : {process.env.SITE_LEGAL_STATUS || "Étudiant"}
             <br />
             Contact : {SITE_CONFIG.contactEmail}
           </p>
@@ -56,11 +54,11 @@ export default function MentionsLegalesPage() {
 
         <section className="space-y-2 text-sm text-slate-700">
           <h2 className="text-lg font-extrabold text-slate-900">
-            4. Liens d&apos;affiliation (transparence)
+            4. Confidentialité et paiement direct
           </h2>
-          <p>
-            Certains liens vers des revendeurs de matériel, portefeuilles matériels, plateformes ou hébergeurs peuvent être des liens affiliés. Si un achat est effectué via ces liens, une commission peut être perçue sans surcoût pour l&apos;utilisateur. Les classements et calculs restent indépendants.
-          </p>
+          <p>Le simulateur fonctionne sans compte. MiningCalc ne demande ni courriel, ni adresse de paiement, ni clé privée. Les simulations ne sont pas enregistrées dans une base de profils. Les liens partagés contiennent les paramètres de calcul en clair.</p>
+          <p>Aucun suivi publicitaire ou outil de mesure des clics ne figure dans cette version. Les requêtes web peuvent néanmoins inclure une adresse IP et des paramètres dans les journaux techniques de l’hébergeur. Les sites externes appliquent leurs propres règles.</p>
+          <p>Le site ne reçoit ni ne redistribue les récompenses. Une connexion de minage nécessite une adresse publique de destination. Les transactions inscrites sur une blockchain publique sont consultables par tous. Ne communiquez jamais de phrase de récupération.</p>
         </section>
 
         <section className="space-y-3 text-sm text-slate-700">

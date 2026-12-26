@@ -1,4 +1,4 @@
-import { AsicMiner, CalculationResult, NetworkData, SimulationOptions } from '@/types/mining';
+import type { AsicMiner, CalculationResult, NetworkData, SimulationOptions } from '@/types/mining';
 import { COINS } from '@/data/coins';
 
 export function calculateMiningProfitability(
@@ -10,13 +10,17 @@ export function calculateMiningProfitability(
     poolFeePercent: 1.5,
     isSoloMining: false,
     useHeatRecovery: false,
-    heatingOffsetPercent: 70,
+    heatCreditPerKwhUSD: 0,
   }
 ): CalculationResult {
+  if (![kwhPriceUSD, quantity, options.poolFeePercent, options.customHardwarePriceUSD ?? asic.priceUSD].every(Number.isFinite)
+      || kwhPriceUSD < 0 || !Number.isInteger(quantity) || quantity <= 0 || options.poolFeePercent < 0
+      || options.poolFeePercent > 10 || (options.customHardwarePriceUSD ?? asic.priceUSD) < 0) throw new RangeError('Paramètres invalides');
   const coinConfig = COINS[asic.coin];
   const totalHashrateBase = asic.hashrate * coinConfig.unitMultiplier * quantity;
-  const secondsPerDay = 86400;
-  const currentPriceUSD = network.prices[asic.coin] || coinConfig.defaultPriceUSD;
+  const hours = Math.min(24, Math.max(0, options.hoursPerDay ?? 24));
+  const secondsPerDay = hours * 3600;
+  const currentPriceUSD = network.prices[asic.coin];
   const currentBlockReward = network.blockRewards?.[asic.coin] || coinConfig.blockReward;
   const effectiveFee = options.isSoloMining ? 0 : options.poolFeePercent / 100;
 
@@ -30,7 +34,7 @@ export function calculateMiningProfitability(
     rawDailyCoins = share * currentBlockReward * blocksPerDay;
     expectedBlocksPerDay = share * blocksPerDay;
   } else {
-    const currentDifficulty = network.difficulties?.[asic.coin] || coinConfig.defaultDifficulty;
+    const currentDifficulty = network.difficulties?.[asic.coin];
     rawDailyCoins =
       (totalHashrateBase * currentBlockReward * secondsPerDay) /
       (currentDifficulty * coinConfig.difficultyFactor);
@@ -50,15 +54,14 @@ export function calculateMiningProfitability(
     dailyRevenueUSD += dailySecondaryCoins * dogePrice;
   }
 
-  const dailyKwh = ((asic.powerWatts * quantity) / 1000) * 24;
+  const dailyKwh = ((asic.powerWatts * quantity) / 1000) * hours;
   const dailyPowerCostUSD = dailyKwh * kwhPriceUSD;
 
-  const effectiveDailyPowerCostUSD = options.useHeatRecovery
-    ? dailyPowerCostUSD * (1 - options.heatingOffsetPercent / 100)
-    : dailyPowerCostUSD;
+  const credit = options.useHeatRecovery ? options.heatCreditPerKwhUSD : 0;
+  const effectiveDailyPowerCostUSD = dailyPowerCostUSD - dailyKwh * credit;
 
   const dailyProfitUSD = dailyRevenueUSD - effectiveDailyPowerCostUSD;
-  const monthlyProfitUSD = dailyProfitUSD * 30.42;
+  const monthlyProfitUSD = dailyProfitUSD * 30.4375;
   const yearlyProfitUSD = dailyProfitUSD * 365;
 
   // Prise en compte du prix d'achat réel du matériel
@@ -71,17 +74,17 @@ export function calculateMiningProfitability(
   const roiDays =
     dailyProfitUSD > 0 ? Math.ceil(totalHardwareCostUSD / dailyProfitUSD) : null;
 
-  const heatMultiplier = options.useHeatRecovery ? 1 - options.heatingOffsetPercent / 100 : 1;
-  const breakEvenKwhUSD =
-    dailyKwh > 0 && heatMultiplier > 0 ? dailyRevenueUSD / (dailyKwh * heatMultiplier) : 0;
-
-  const breakEvenCoinPriceUSD =
-    dailyRevenueUSD > 0 ? currentPriceUSD * (effectiveDailyPowerCostUSD / dailyRevenueUSD) : 0;
+  const breakEvenKwhUSD = dailyKwh > 0 ? dailyRevenueUSD / dailyKwh + credit : 0;
+  const secondaryRevenue = dailyRevenueUSD - dailyCoins * currentPriceUSD;
+  const breakEvenCoinPriceUSD = dailyCoins > 0
+    ? Math.max(0, (effectiveDailyPowerCostUSD - secondaryRevenue) / dailyCoins) : 0;
 
   const soloBlockDays =
     expectedBlocksPerDay > 0 ? Math.max(1, Math.round(1 / expectedBlocksPerDay)) : null;
 
   return {
+    grossRevenueUSD: dailyRevenueUSD / (1 - effectiveFee),
+    expectedBlocksPerDay,
     dailyCoins,
     dailySecondaryCoins,
     dailyRevenueUSD,

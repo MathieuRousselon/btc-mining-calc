@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/solo' },
   title: 'Loterie Solo Mining Bitcoin (Bitaxe / NerdQaxe++)',
   description:
-    'Calcule tes probabilités exactes de trouver un bloc Bitcoin en solo avec un Bitaxe, NerdQaxe++ ou ASIC, et comprends le fonctionnement d’un serveur Stratum solo.',
+    'Calculez vos probabilités exactes de trouver un bloc Bitcoin en solo avec un Bitaxe, NerdQaxe++ ou ASIC, et découvrez le fonctionnement d’un serveur Stratum solo.',
 };
 
 export default async function SoloPage() {
@@ -26,7 +26,7 @@ export default async function SoloPage() {
             Solo Mining &amp; Loterie Bitaxe
           </h1>
           <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-            En solo mining non-custodial, aucun fonds n&apos;est gardé par une pool : si ton mineur résout un bloc valide, la récompense part directement vers ton adresse Bitcoin. C&apos;est aussi le meilleur projet pédagogique pour comprendre Stratum et Bitcoin Core.
+            En solo mining non-custodial, aucun fonds n&apos;est gardé par une pool : si votre mineur résout un bloc valide, la récompense part directement vers votre adresse Bitcoin. C&apos;est aussi le meilleur projet pédagogique pour comprendre Stratum et Bitcoin Core.
           </p>
         </div>
 

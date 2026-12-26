@@ -54,20 +54,17 @@ const AUDIT_ITEMS: AuditItem[] = [
 ];
 
 export default function SecurityChecklist() {
-  const [checkedIds, setCheckedIds] = useState<string[]>(['credentials', 'cold-wallet']);
-
-  const toggleItem = (id: string) => {
-    setCheckedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
+  const [answers, setAnswers] = useState<Record<string,string>>({});
+  const count = Object.values(answers).filter(Boolean).length;
+  const checkedIds = Object.keys(answers).filter(id => answers[id] === 'yes');
   const score = AUDIT_ITEMS.reduce(
     (acc, item) => (checkedIds.includes(item.id) ? acc + item.weight : acc),
     0
   );
 
   const getStatus = () => {
+    if (!count) return { label: 'Non évalué', color: 'text-slate-600' };
+    if (count < AUDIT_ITEMS.length) return { label: 'Évaluation partielle', color: 'text-amber-700' };
     if (score >= 85) return { label: 'Infrastructure durcie', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' };
     if (score >= 50) return { label: 'Sécurité intermédiaire', color: 'text-amber-600 bg-amber-50 border-amber-200' };
     return { label: 'Exposition critique', color: 'text-rose-600 bg-rose-50 border-rose-200' };
@@ -83,13 +80,13 @@ export default function SecurityChecklist() {
             Audit rapide de votre installation de minage
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Cochez les mesures déjà en place sur votre réseau pour évaluer votre niveau d&apos;exposition.
+            Progression {count} / {AUDIT_ITEMS.length} · <button className="underline" onClick={() => setAnswers({})}>Réinitialiser</button>
           </p>
         </div>
 
         <div className={`px-4 py-2 rounded-xl border text-right ${status.color}`}>
-          <div className="text-2xl font-mono font-extrabold">{score} / 100</div>
-          <div className="text-xs font-bold uppercase">{status.label}</div>
+          <div className="text-2xl font-mono font-extrabold">{count ? score + ' / 100' : '—'}</div>
+          <div className="text-xs font-bold" role="status">{status.label}</div>
         </div>
       </div>
 
@@ -99,7 +96,7 @@ export default function SecurityChecklist() {
           className={`h-full transition-all duration-300 ${
             score >= 85 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-rose-500'
           }`}
-          style={{ width: `${score}%` }}
+          style={{ width: `${100 * count / AUDIT_ITEMS.length}%` }}
         />
       </div>
 
@@ -109,19 +106,17 @@ export default function SecurityChecklist() {
           return (
             <label
               key={item.id}
-              onClick={() => toggleItem(item.id)}
+
               className={`flex items-start gap-3.5 p-4 rounded-xl border transition cursor-pointer ${
                 isChecked
                   ? 'bg-slate-50 border-slate-300'
                   : 'bg-white border-slate-200 hover:bg-slate-50/60'
               }`}
             >
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => {}}
-                className="mt-1 rounded accent-slate-900 w-4 h-4"
-              />
+              <select aria-label={item.title} value={answers[item.id] ?? ''}
+                onChange={e => setAnswers({...answers, [item.id]: e.target.value})}>
+                <option value="">À évaluer</option><option value="yes">Oui</option><option value="no">Non</option>
+              </select>
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm text-slate-900">{item.title}</span>

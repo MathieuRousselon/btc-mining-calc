@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldData from 'world-atlas/countries-110m.json';
-import { AsicMiner, CountryData, NetworkData, TariffType } from '@/types/mining';
+import { AsicMiner, CountryData, NetworkData, SimulationOptions, TariffType } from '@/types/mining';
 import { calculateMiningProfitability } from '@/lib/calculator';
 
 const ISO_NUMERIC_TO_ALPHA2: Record<string, string> = {
@@ -44,6 +44,9 @@ interface Props {
   countries: CountryData[];
   selectedAsic: AsicMiner;
   network: NetworkData;
+  selectedPrice: number;
+  quantity: number;
+  options: SimulationOptions;
   selectedCode: string;
   tariffType: TariffType;
   onSelectCountry: (code: string) => void;
@@ -53,6 +56,9 @@ export default function WorldMap({
   countries,
   selectedAsic,
   network,
+  selectedPrice,
+  quantity,
+  options,
   selectedCode,
   tariffType,
   onSelectCountry,
@@ -79,8 +85,8 @@ export default function WorldMap({
   const dataByCode = useMemo(() => {
     const map: Record<string, { country: CountryData; profit: number; isProfitable: boolean; kwh: number }> = {};
     countries.forEach((c) => {
-      const kwh = tariffType === 'industrial' ? c.industrialKwhUSD : c.residentialKwhUSD;
-      const res = calculateMiningProfitability(selectedAsic, kwh, 1, network);
+      const kwh = c.code === selectedCode ? selectedPrice : tariffType === 'industrial' ? c.industrialKwhUSD : c.residentialKwhUSD;
+      const res = calculateMiningProfitability(selectedAsic, kwh, quantity, network, options);
       map[c.code] = {
         country: c,
         profit: res.monthlyProfitUSD,
@@ -89,7 +95,7 @@ export default function WorldMap({
       };
     });
     return map;
-  }, [countries, selectedAsic, network, tariffType]);
+  }, [countries, selectedAsic, network, tariffType, quantity, options, selectedPrice, selectedCode]);
 
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs relative overflow-hidden">

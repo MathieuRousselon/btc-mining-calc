@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { calculateSoloLottery } from '@/lib/miningMath';
-import { AFFILIATE_CONFIG } from '@/config/affiliates';
+
 
 interface Props {
   initialDifficulty: number | null;
@@ -22,6 +22,8 @@ export default function SoloLotteryTool({
   initialNetworkHashrateEH,
   initialBlockRewardBTC,
 }: Props) {
+  const [watts,setWatts] = useState('17');
+  const [price,setPrice] = useState('0.214');
   const [hashrateTH, setHashrateTH] = useState('1.2');
   const [difficultyStr, setDifficultyStr] = useState(
     initialDifficulty ? String(Math.round(initialDifficulty)) : ''
@@ -43,13 +45,13 @@ export default function SoloLotteryTool({
     <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
       <div className="space-y-1 border-b border-slate-100 pb-4">
         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-          Statistiques exactes (Poisson)
+          Estimations (Poisson)
         </span>
         <h2 className="text-xl font-extrabold text-slate-900">
           Calculateur de loterie Solo Mining
         </h2>
         <p className="text-xs text-slate-600">
-          Calcule la probabilité exacte de trouver un bloc complet ({reward} BTC + frais) en solo avec un Bitaxe, NerdQaxe++ ou ASIC.
+          Estimez la probabilité de trouver un bloc complet ({reward} BTC + frais) en solo avec un Bitaxe, NerdQaxe++ ou ASIC.
         </p>
       </div>
 
@@ -68,7 +70,7 @@ export default function SoloLotteryTool({
 
       <div className="grid sm:grid-cols-2 gap-4 text-xs">
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Ton hashrate Solo (TH/s)</span>
+          <span className="font-semibold text-slate-700">Votre puissance de calcul Solo (TH/s)</span>
           <input
             type="number"
             min="0"
@@ -96,10 +98,16 @@ export default function SoloLotteryTool({
 
       {numDiff <= 0 || numHash <= 0 ? (
         <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
-          Renseigne ton hashrate et la difficulté réseau pour calculer les cotes exactes.
+          Renseignez votre puissance de calcul et la difficulté réseau pour calculer les cotes exactes.
         </div>
       ) : (
         <div className="space-y-4">
+          <div className="text-sm space-y-2">
+            <label>Puissance (W) <input className="border p-1" type="number" min="0" value={watts} onChange={e=>setWatts(e.target.value)} /></label>
+            <label> Tarif ($/kWh) <input className="border p-1" type="number" min="0" step="any" value={price} onChange={e=>setPrice(e.target.value)} /></label>
+            {watts && price && +watts>0 && +price>=0 && <p>Mois sans bloc · {(+watts*24*30.4375*+price/1000).toFixed(2)} $ de courant.
+            Probabilité mensuelle de trouver un bloc · {formatPct(result.prob1Month)}. Frais de transaction variables, exclus des estimations.</p>}
+          </div>
           <div className="rounded-2xl bg-slate-900 text-white p-6 grid sm:grid-cols-2 gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-wider text-amber-300">
@@ -149,16 +157,7 @@ export default function SoloLotteryTool({
             >
               Découvrir solo.ckpool.org
             </a>
-            {AFFILIATE_CONFIG.homeMiningEuUrl && (
-              <a
-                href={AFFILIATE_CONFIG.homeMiningEuUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition"
-              >
-                Kits Bitaxe / NerdQaxe EU
-              </a>
-            )}
+
           </div>
         </div>
       )}

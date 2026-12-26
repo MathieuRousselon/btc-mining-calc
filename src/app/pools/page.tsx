@@ -1,3 +1,4 @@
+import MiningPools from '@/components/MiningPools';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import PoolComparator from '@/components/PoolComparator';
@@ -24,7 +25,7 @@ export default function PoolsPage() {
           </h1>
 
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
-            Gérer une pool publique FPPS/PPS+ pour des clients demande une trésorerie, une défense anti-DDoS 24/7 et une garde sécurisée des clés privées. En attendant une éventuelle pool Solo pédagogique open source, ce comparateur te permet de choisir une pool établie en connaissance de cause.
+            Comparez les frais, les modalités de paiement et les protocoles avant de connecter votre matériel.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
@@ -43,6 +44,7 @@ export default function PoolsPage() {
           </div>
         </div>
 
+        <MiningPools />
         <PoolComparator />
 
         {/* Mise au point technique Stratum */}
@@ -51,10 +53,10 @@ export default function PoolsPage() {
             Mise au point technique
           </span>
           <h2 className="text-xl font-extrabold text-slate-900">
-            Stratum n&apos;est pas une entreprise concurrente, c&apos;est le protocole standard
+            Connecter un mineur à une pool
           </h2>
           <p className="text-sm text-slate-700 leading-relaxed">
-            Comme HTTP pour les sites web ou SMTP pour les emails, <strong>Stratum V1 et V2</strong> sont des protocoles ouverts et gratuits. Tous les ASICs (Bitmain, MicroBT, Canaan, Bitaxe) sont programmés en usine pour communiquer en Stratum : si tu codes ta propre pool Solo pédagogique (en Go, Rust ou Node.js connectée à Bitcoin Core via <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">getblocktemplate</code>), ton serveur doit justement implémenter Stratum.
+            Vérifiez la compatibilité du matériel et du protocole, puis saisissez l’adresse Stratum et l’identifiant fournis par la pool dans votre mineur. Ne communiquez jamais la phrase de récupération de votre portefeuille.
           </p>
         </section>
 

@@ -58,7 +58,7 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
 
   const [pricesRes, diffRes, heightRes, hashrateRes, feesRes] =
     await Promise.allSettled([
-      fetchJson<{ USD?: number; EUR?: number }>(`${MEMPOOL_BASE}/v1/prices`, 120),
+      fetchJson<{ USD?: number; EUR?: number; time?: number }>(`${MEMPOOL_BASE}/v1/prices`, 120),
       fetchJson<{
         difficultyChange?: number;
         remainingBlocks?: number;
@@ -148,7 +148,13 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
     }
   }
 
-  const isLive = Boolean(btcPriceUSD && difficulty && blockRewardBTC !== null);
+  const time = pricesRes.status === 'fulfilled' ? pricesRes.value.time : undefined;
+  const stamp = time && Number.isFinite(time) && time > 0 && time * 1000 <= Date.now() + 300000 ? time * 1000 : null;
+  if (!stamp) {
+    btcPriceUSD = null;
+    btcPriceEUR = null;
+  }
+  const isLive = Boolean(stamp && Date.now() - stamp < 300000 && btcPriceUSD && difficulty && blockRewardBTC !== null);
 
   return {
     isLive,
@@ -165,7 +171,7 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
     estimatedRetargetDate,
     fastestFeeSatVb,
     halfHourFeeSatVb,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(stamp ?? Date.now()).toISOString(),
     source: 'mempool.space',
     warnings,
   };

@@ -43,7 +43,9 @@ export async function GET(req: NextRequest) {
         hcEurKwh: FRANCE_EDF_HC_EUR_KWH,
         note: 'Vérifier sur particulier.edf.fr après chaque révision tarifaire.',
       },
-      ...(countryParam ? { country } : {}),
+      ...(countryParam ? { country: country && {
+        ...country, tariffResidentialUsd: country.residentialKwhUSD, tariffIndustrialUsd: country.industrialKwhUSD,
+      } } : {}),
     },
     { status: 200, headers: CORS_HEADERS }
   );

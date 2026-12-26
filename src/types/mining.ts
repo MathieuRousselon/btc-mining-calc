@@ -25,6 +25,7 @@ export interface AsicMiner {
   hashrate: number;
   powerWatts: number;
   priceUSD: number;
+  noiseDb?: number;
   affiliateUrl: string;
 }
 
@@ -38,6 +39,10 @@ export interface CountryData {
 }
 
 export interface NetworkData {
+  blockHeight: number;
+  btcSource: string;
+  quoteTimes: Partial<Record<CoinId, number>>;
+  sampledAt: number;
   btcPriceUSD: number;
   btcPriceEUR: number;
   difficulty: number;
@@ -59,11 +64,14 @@ export interface SimulationOptions {
   poolFeePercent: number;
   isSoloMining: boolean;
   useHeatRecovery: boolean;
-  heatingOffsetPercent: number;
+  hoursPerDay?: number;
+  heatCreditPerKwhUSD: number;
   customHardwarePriceUSD?: number;
 }
 
 export interface CalculationResult {
+  grossRevenueUSD: number;
+  expectedBlocksPerDay: number;
   dailyCoins: number;
   dailySecondaryCoins?: number;
   dailyRevenueUSD: number;

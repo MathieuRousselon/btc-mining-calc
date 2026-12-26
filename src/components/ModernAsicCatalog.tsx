@@ -13,10 +13,10 @@ export default function ModernAsicCatalog() {
 
   const filtered = MODERN_ASICS_SHA256.filter((item) => {
     if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
-    if (limitWatts !== null && item.powerWatts !== null && item.powerWatts > limitWatts) {
+    if (limitWatts !== null && (item.powerWatts === null || item.powerWatts > limitWatts)) {
       return false;
     }
-    if (limitNoise !== null && item.noiseDb !== null && item.noiseDb > limitNoise) {
+    if (limitNoise !== null && (item.noiseDb === null || item.noiseDb > limitNoise)) {
       return false;
     }
     return true;
@@ -31,6 +31,7 @@ export default function ModernAsicCatalog() {
 
   return (
     <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <p className="text-sm">{filtered.length} modèles affichés · {MODERN_ASICS_SHA256.filter(a => (limitNoise !== null && a.noiseDb === null) || (limitWatts !== null && a.powerWatts === null)).length} exclus pour données manquantes.</p>
       <div className="border-b border-slate-100 pb-4">
         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
           Générations récentes SHA-256
@@ -39,7 +40,7 @@ export default function ModernAsicCatalog() {
           Catalogue matériel filtrable (puissance &amp; bruit)
         </h2>
         <p className="text-xs text-slate-600 mt-1">
-          Les lignes marquées « À vérifier » proviennent de la liste recommandée dans l&apos;audit et doivent être complétées depuis les fiches fabricants officielles (évite les prix obsolètes type S21 XP à $6 200).
+          Les budgets sont modifiables dans le simulateur. Vérifiez la variante, le bruit et le prix livré avant tout achat.
         </p>
       </div>
 
@@ -101,9 +102,9 @@ export default function ModernAsicCatalog() {
               </div>
 
               <div className="font-mono text-[11px] text-slate-700 space-y-0.5 pt-1">
-                <div>Hashrate : {item.hashrateTH !== null ? `${item.hashrateTH} TH/s` : 'À renseigner'}</div>
-                <div>Conso : {item.powerWatts !== null ? `${item.powerWatts} W` : 'À renseigner'}</div>
-                <div>Bruit : {item.noiseDb !== null ? `${item.noiseDb} dB` : 'À renseigner'}</div>
+                <div>Hashrate : {item.hashrateTH !== null ? `${item.hashrateTH} TH/s` : 'Non documenté'}</div>
+                <div>Conso : {item.powerWatts !== null ? `${item.powerWatts} W` : 'Non documenté'}</div>
+                <div>Bruit : {item.noiseDb !== null ? `${item.noiseDb} dB` : 'Non documenté'}</div>
                 <div>
                   Prix :{' '}
                   {item.estimatedPriceUSD !== null
@@ -121,7 +122,7 @@ export default function ModernAsicCatalog() {
               rel="noopener noreferrer"
               className="text-[11px] font-bold text-slate-900 underline hover:text-amber-700"
             >
-              Fiche fabricant officielle
+              Voir la référence
             </a>
           </div>
         ))}

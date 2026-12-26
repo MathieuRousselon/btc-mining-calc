@@ -94,7 +94,7 @@ export function compareMinerVsDca(input: MinerVsDcaInput): MinerVsDcaResult {
   const days = Math.max(1, Math.round(input.horizonDays));
   const dailyPowerKwh = (Math.max(0, input.powerWatts) * 24) / 1000;
   const dailyPowerCostUSD = dailyPowerKwh * Math.max(0, input.electricityUSDPerKwh);
-  const daysToHalving = estimateDaysUntilHalving2028(input.currentBlockHeight);
+  const daysToHalving = input.currentBlockHeight >= HALVING_2028_BLOCK ? Infinity : estimateDaysUntilHalving2028(input.currentBlockHeight);
   const dailyDiffFactor =
     Math.pow(1 + Math.max(-0.5, input.annualDifficultyGrowthPct / 100), 1 / 365);
 
@@ -192,7 +192,7 @@ export function calculateSoloLottery(
 
   const lambdaDay = (hashrateTH * 1e12 * 86_400) / (difficulty * TWO_POW_32);
   const lambdaBlock = lambdaDay / 144;
-  const probPerBlock = 1 - Math.exp(-lambdaBlock);
+  const probPerBlock = Math.min(1, lambdaBlock);
 
   return {
     expectedBlocksPerDay: lambdaDay,
@@ -208,6 +208,7 @@ export function calculateSoloLottery(
 }
 
 export interface ShareableSimParams {
+  v?: string; start?: string; end?: string; fee?: string; diff?: string; growth?: string; height?: string; reward?: string; months?: string;
   country?: string;
   kwh?: string;
   hashrate?: string;
@@ -221,12 +222,14 @@ export function buildShareableSimUrl(
   params: ShareableSimParams
 ): string {
   const qs = new URLSearchParams();
-  if (params.country) qs.set('country', params.country.toLowerCase());
-  if (params.kwh) qs.set('kwh', params.kwh);
-  if (params.hashrate) qs.set('hashrate', params.hashrate);
-  if (params.watts) qs.set('watts', params.watts);
-  if (params.hw) qs.set('hw', params.hw);
-  if (params.halving) qs.set('halving', params.halving);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) qs.set(key, key === 'country' ? value.toLowerCase() : value);
+  }
   const query = qs.toString();
   return query ? `${basePath}?${query}` : basePath;
+}
+
+export function validBudget(price: number, fee: number, qty: number, tariff: number) {
+  return [price, fee, qty, tariff].every(Number.isFinite) && price >= 0 && price <= 1e9 &&
+    fee >= 0 && fee <= 10 && Number.isInteger(qty) && qty >= 1 && qty <= 50 && tariff >= 0 && tariff <= 100;
 }

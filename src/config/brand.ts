@@ -6,10 +6,10 @@ const rawSiteUrl =
 
 export const SITE_CONFIG = {
   // Remplace par ton nouveau nom définitif dès qu'il est choisi (et déposé / libre en domaine)
-  name: process.env.NEXT_PUBLIC_BRAND_NAME || 'HashAtlas (nom provisoire)',
+  name: process.env.NEXT_PUBLIC_BRAND_NAME || 'MiningCalc',
   shortName: process.env.NEXT_PUBLIC_BRAND_NAME || 'MiningCalc',
   url: rawSiteUrl.replace(/\/+$/, ''),
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'contact@a-configurer.example',
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'Contact non renseigné',
   tagline: 'Simulateur de rentabilité minage PoW, comparateur pools & outils Solo',
   description:
     'Calculateur de rentabilité du minage crypto (BTC & 9 algorithmes), simulateur Miner vs DCA, mode énergie France (Base / HP-HC / Tempo / Solaire) et loterie Solo Bitaxe.',

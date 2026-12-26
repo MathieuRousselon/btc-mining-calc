@@ -83,15 +83,9 @@ export function getCountryEnrichment(countryCode: string): CountryEnrichment | n
     )
     .slice(0, 5);
 
-  const rawStatus = String(target.legalStatus || '').toLowerCase();
-  const statusText =
-    rawStatus === 'legal'
-      ? 'autorisé / toléré (vérifier la fiscalité locale)'
-      : rawStatus === 'restricted'
-        ? 'encadré ou soumis à restrictions'
-        : rawStatus === 'banned'
-          ? 'interdit ou fortement restreint'
-          : 'à vérifier localement';
+  const statusText = target.legalStatus === 'legal'
+    ? 'Aucune conclusion juridique sans source locale datée'
+    : 'Restrictions possibles à confirmer localement';
 
   const override = COUNTRY_CUSTOM_OVERRIDES[code];
 
@@ -106,7 +100,7 @@ export function getCountryEnrichment(countryCode: string): CountryEnrichment | n
     },
     {
       question: `Le minage crypto est-il légal en ${target.name} ?`,
-      answer: `Statut indicatif enregistré : ${statusText}. ${override?.regulationNote || 'Ce résumé n’est pas un avis juridique ; consulte un professionnel local avant d’investir.'}`,
+      answer: `Information indicative : ${statusText}. ${override?.regulationNote || 'Ce résumé n’est pas un avis juridique ; consultez un professionnel local avant d’investir.'}`,
     },
   ];
 

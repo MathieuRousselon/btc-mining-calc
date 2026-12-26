@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { AsicMiner, CoinId, CountryData, NetworkData, TariffType } from '@/types/mining';
 import { COINS } from '@/data/coins';
 import { calculateMiningProfitability } from '@/lib/calculator';
-import { AFFILIATE_CONFIG, formatAffiliateUrl } from '@/config/affiliates';
+import { RESOURCES } from '@/config/resources';
 import WorldMap from '@/components/WorldMap';
-import { trackEvent } from '@/lib/track';
-import { classifyRoi } from '@/lib/miningMath';
+import FranceEnergySimulator from './FranceEnergySimulator';
+import { validBudget, estimateDaysUntilHalving2028, classifyRoi, calculatePoolFeeSavingsUSD } from '@/lib/miningMath';
 
 interface Props {
   asics: AsicMiner[];
@@ -16,7 +16,7 @@ interface Props {
   network: NetworkData;
 }
 
-type PoolMode = 'standard' | 'our_pool' | 'solo';
+type PoolMode = 'standard' | 'zero' | 'solo';
 
 function formatCompactExact(value: number, suffix = ''): string {
   if (!value || value <= 0) return '0';
@@ -61,14 +61,13 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   const [showHeatGuide, setShowHeatGuide] = useState<boolean>(false);
 
   const [liveNetwork, setLiveNetwork] = useState<NetworkData>(network);
-  const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
+  const [months, setMonths] = useState(6);
+  const [rate, setRate] = useState(0);
+  const [efficiency, setEfficiency] = useState(80);
+  const [share, setShare] = useState('');
 
-  const usdToEur = useMemo(() => {
-    if (network.btcPriceUSD > 0 && network.btcPriceEUR > 0) {
-      return network.btcPriceEUR / network.btcPriceUSD;
-    }
-    return 0.92;
-  }, [network.btcPriceUSD, network.btcPriceEUR]);
+  const [hoursPerDay, setHours] = useState(24);
+  const usdToEur = liveNetwork.btcPriceEUR / liveNetwork.btcPriceUSD;
 
   const toEur = (usdAmount: number, decimals = 2) => {
     const val = usdAmount * usdToEur;
@@ -79,13 +78,12 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   const handlePoolModeChange = (mode: PoolMode) => {
     setPoolMode(mode);
     if (mode === 'standard') setPoolFeePercent(1.5);
-    if (mode === 'our_pool') setPoolFeePercent(0);
+    if (mode === 'zero') setPoolFeePercent(0);
     if (mode === 'solo') setPoolFeePercent(0);
   };
 
   const handleCoinChange = (coin: CoinId) => {
     setSelectedCoin(coin);
-    trackEvent('simulate_coin', coin);
     const firstAsicForCoin = asics.find((a) => a.coin === coin);
     if (firstAsicForCoin) {
       setSelectedAsicId(firstAsicForCoin.id);
@@ -100,6 +98,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   };
 
   const handleTariffChange = (type: TariffType) => {
+    setHours(24);
     setTariffType(type);
     const found = countries.find((c) => c.code === selectedCountryCode);
     if (found) {
@@ -108,79 +107,47 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   };
 
   useEffect(() => {
-    const ws = new WebSocket(
-      'wss://stream.binance.com:9443/stream?streams=btcusdt@ticker/ltcusdt@ticker/dogeusdt@ticker/xmrusdt@ticker/zecusdt@ticker/etcusdt@ticker/rvnusdt@ticker'
-    );
-
-    ws.onopen = () => setIsLiveConnected(true);
-    ws.onmessage = (event) => {
-      const msg = JSON.parse(event.data);
-      const data = msg.data;
-      if (!data || !data.s || !data.c) return;
-
-      const price = parseFloat(data.c);
-      setLiveNetwork((prev) => {
-        const updatedPrices = { ...prev.prices };
-        let updatedBtc = prev.btcPriceUSD;
-        let updatedDoge = prev.dogePriceUSD;
-
-        if (data.s === 'BTCUSDT') {
-          updatedPrices.BTC = price;
-          updatedBtc = price;
-        } else if (data.s === 'LTCUSDT') {
-          updatedPrices.LTC = price;
-        } else if (data.s === 'DOGEUSDT') {
-          updatedDoge = price;
-        } else if (data.s === 'XMRUSDT') {
-          updatedPrices.XMR = price;
-        } else if (data.s === 'ZECUSDT') {
-          updatedPrices.ZEC = price;
-        } else if (data.s === 'ETCUSDT') {
-          updatedPrices.ETC = price;
-        } else if (data.s === 'RVNUSDT') {
-          updatedPrices.RVN = price;
-        }
-
-        return {
-          ...prev,
-          btcPriceUSD: updatedBtc,
-          dogePriceUSD: updatedDoge,
-          prices: updatedPrices,
-        };
-      });
+    const query = new URLSearchParams(location.search);
+    const country = countries.find(c => c.code === query.get('country')?.toUpperCase());
+    const machine = asics.find(a => a.coin === (query.get('coin') || 'BTC').toUpperCase() &&
+      (a.id === query.get('asic') || a.id.replace('antminer-', '').replaceAll('-', '') === query.get('asic')));
+    const number = (key: string, fallback: number, max: number) => {
+      const raw = query.get(key);
+      const value = Number(raw);
+      if (['hw','fee','kwh'].includes(key) && raw !== null && (!raw.trim() || !Number.isFinite(value) || value<0 || value>max)) return NaN;
+      return raw && Number.isFinite(value) && value >= 0 && value <= max ? value : fallback;
     };
-    ws.onclose = () => setIsLiveConnected(false);
-
+    const industrial = query.get('tariff') === 'industrial';
+    const restore = setTimeout(() => {
+      if (country) setSelectedCountryCode(country.code);
+      if (machine) {
+        setSelectedCoin(machine.coin);
+        setSelectedAsicId(machine.id);
+        setCustomHardwarePrice(number('hw', machine.priceUSD, 1e9));
+      }
+      setTariffType(industrial ? 'industrial' : 'residential');
+      const local = country ?? countries[0];
+      setCustomKwhPrice(number('kwh', industrial ? local.industrialKwhUSD : local.residentialKwhUSD, 100));
+      setQuantity(number('qty', 1, 50));
+      setPoolMode(query.get('mode') === 'solo' ? 'solo' : query.get('mode') === 'zero' ? 'zero' : 'standard');
+      setPoolFeePercent(['zero','solo'].includes(query.get('mode') || '') ? 0 : number('fee', 1.5, 10));
+      setUseHeatRecovery(query.get('heat') === '1');
+      setHours(number('hours', 24, 24) || 24);
+      setMonths(number('months', 6, 12));
+      setRate(number('rate', 0, 100));
+      setEfficiency(number('eff', 80, 100));
+    }, 0);
     const interval = setInterval(async () => {
       try {
         const res = await fetch('/api/network');
-        if (res.ok) {
-          const freshData: NetworkData = await res.json();
-          setLiveNetwork((prev) => ({
-            ...freshData,
-            btcPriceUSD: prev.btcPriceUSD,
-            dogePriceUSD: prev.dogePriceUSD,
-            prices: {
-              ...freshData.prices,
-              BTC: prev.prices.BTC,
-              LTC: prev.prices.LTC,
-              XMR: prev.prices.XMR,
-              ZEC: prev.prices.ZEC,
-              ETC: prev.prices.ETC,
-              RVN: prev.prices.RVN,
-            },
-          }));
-        }
-      } catch (e) {
-        console.error('Erreur refresh réseau:', e);
+        if (res.ok) setLiveNetwork(await res.json());
+        else setLiveNetwork(prev => ({ ...prev, sampledAt: Date.now(), liveStatus: Object.fromEntries(Object.keys(prev.prices).map(k=>[k,false])) as NetworkData['liveStatus'] }));
+      } catch {
+        setLiveNetwork(prev => ({ ...prev, sampledAt: Date.now(), liveStatus: Object.fromEntries(Object.keys(prev.prices).map(k=>[k,false])) as NetworkData['liveStatus'] }));
       }
     }, 60000);
-
-    return () => {
-      ws.close();
-      clearInterval(interval);
-    };
-  }, []);
+    return () => { clearTimeout(restore); clearInterval(interval); };
+  }, [countries, asics]);
 
   const selectedCountry = useMemo(
     () => countries.find((c) => c.code === selectedCountryCode) || countries[0],
@@ -195,11 +162,14 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
   const coinConfig = COINS[selectedCoin];
   const currentBlockReward = liveNetwork.blockRewards?.[selectedCoin] || coinConfig.blockReward;
   const isCoinLive = liveNetwork.liveStatus?.[selectedCoin] ?? false;
+  const quoteTime = liveNetwork.quoteTimes[selectedCoin];
+  const age = quoteTime ? Math.max(0, Math.floor((liveNetwork.sampledAt-quoteTime)/60000)) : null;
+  const source = selectedCoin === 'BTC' ? liveNetwork.btcSource : 'CoinGecko';
   const isSoloMining = poolMode === 'solo';
 
   const handleCountryChange = (code: string) => {
+    if (code === selectedCountryCode && valid) return;
     setSelectedCountryCode(code);
-    trackEvent('select_country', code);
     const found = countries.find((c) => c.code === code);
     if (found) {
       setCustomKwhPrice(
@@ -208,39 +178,29 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
     }
   };
 
-  const result = useMemo(
-    () =>
-      calculateMiningProfitability(selectedAsic, customKwhPrice, quantity, liveNetwork, {
-        poolFeePercent,
-        isSoloMining,
-        useHeatRecovery,
-        heatingOffsetPercent: 70,
-        customHardwarePriceUSD: customHardwarePrice,
-      }),
-    [
-      selectedAsic,
-      customKwhPrice,
-      quantity,
-      liveNetwork,
-      poolFeePercent,
-      isSoloMining,
-      useHeatRecovery,
-      customHardwarePrice,
-    ]
-  );
+  const heatCreditPerKwhUSD = months / 12 * rate / usdToEur * efficiency / 100;
+  const options = useMemo(() => ({
+    poolFeePercent, isSoloMining, useHeatRecovery, heatCreditPerKwhUSD, hoursPerDay,
+    customHardwarePriceUSD: customHardwarePrice,
+  }), [poolFeePercent, isSoloMining, useHeatRecovery, heatCreditPerKwhUSD, hoursPerDay, customHardwarePrice]);
+  const valid = validBudget(customHardwarePrice, poolFeePercent, quantity, customKwhPrice);
+  const result = valid ? calculateMiningProfitability(selectedAsic, customKwhPrice, quantity, liveNetwork, options) : null;
 
-  // Calcul comparatif si l'utilisateur est sur 1.5% pour montrer le bonus annuel de la future pool (0.5%)
-  const ourPoolBonusYearlyUSD = useMemo(() => {
-    if (poolMode !== 'standard' || poolFeePercent <= 0) return 0;
-    const ourRes = calculateMiningProfitability(selectedAsic, customKwhPrice, quantity, liveNetwork, {
-      poolFeePercent: 0,
-      isSoloMining: false,
-      useHeatRecovery,
-      heatingOffsetPercent: 70,
-      customHardwarePriceUSD: customHardwarePrice,
-    });
-    return Math.max(0, ourRes.yearlyProfitUSD - result.yearlyProfitUSD);
-  }, [poolMode, poolFeePercent, selectedAsic, customKwhPrice, quantity, liveNetwork, useHeatRecovery, customHardwarePrice, result.yearlyProfitUSD]);
+  const savings = result && poolMode === 'standard'
+    ? calculatePoolFeeSavingsUSD(result.grossRevenueUSD, poolFeePercent, 0, 6) : 0;
+  const simulation = (country: string, price: number) => new URLSearchParams({
+      coin: selectedCoin.toLowerCase(), country: country.toLowerCase(),
+      tariff: tariffType, kwh: String(price), asic: selectedAsicId, hw: String(customHardwarePrice),
+      qty: String(quantity), mode: poolMode, fee: String(poolFeePercent), heat: useHeatRecovery ? '1' : '0',
+      hours: String(hoursPerDay), months: String(months), rate: String(rate), eff: String(efficiency) }).toString();
+  const copySimulation = async () => {
+    if (!valid) return;
+    const url = new URL('/', location.origin);
+    url.search = simulation(selectedCountryCode, customKwhPrice);
+    history.replaceState(null, '', url);
+    try { await navigator.clipboard.writeText(url.href); setShare('Lien copié'); }
+    catch { setShare(url.href); }
+  };
 
   const totalWatts = selectedAsic.powerWatts * quantity;
 
@@ -286,17 +246,13 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
             <span>Cours {coinConfig.symbol}</span>
-            {(isLiveConnected || isCoinLive) && (
-              <span
-                title="API en direct"
-                className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"
-              />
-            )}
+            <span>{isCoinLive ? 'Live' : age === null ? 'Estimation hors ligne' : age >= 60 ? 'Cours périmé' : 'Cache / réseau estimé'}
+              {quoteTime && <> · {source} · {new Date(quoteTime).toISOString().slice(0,16).replace('T',' ')} UTC · {age} min</>}</span>
           </div>
           <div className="font-mono font-bold text-amber-400 text-base tabular-nums">
             ${liveNetwork.prices[selectedCoin]}
             <span className="ml-1.5 text-xs font-normal text-slate-300">
-              ({(liveNetwork.prices[selectedCoin] * usdToEur).toFixed(2).replace('.', ',')} €)
+              ({(liveNetwork.prices[selectedCoin] * usdToEur).toLocaleString('fr-FR',{maximumSignificantDigits:6})} €)
             </span>
             {selectedCoin === 'LTC' && (
               <span className="block text-[11px] font-normal text-emerald-300 mt-0.5">
@@ -330,23 +286,29 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           </div>
           <div className="font-semibold text-slate-200 text-xs sm:text-sm">
             {selectedCoin === 'BTC'
-              ? `${liveNetwork.difficultyChangePercent >= 0 ? '+' : ''}${liveNetwork.difficultyChangePercent.toFixed(2).replace('.', ',')}% (${liveNetwork.remainingBlocks} blocs)`
+              ? !liveNetwork.remainingBlocks ? "Indisponible" : `${liveNetwork.difficultyChangePercent >= 0 ? '+' : ''}${liveNetwork.difficultyChangePercent.toFixed(2).replace('.', ',')}% (${liveNetwork.remainingBlocks} blocs)`
               : isCoinLive
-                ? `Temps réel (${liveNetwork.updatedAt})`
-                : 'Cache réseau'}
+                ? `Flux disponible`
+                : 'Estimation hors ligne'}
           </div>
         </div>
       </div>
 
       {/* Carte du monde interactive */}
+      <div id="calcul" className="scroll-mt-24 text-sm font-bold">{selectedCountry.name} · {selectedAsic.name}
+        {result && <> · {result.monthlyProfitUSD.toFixed(2)} $/mois (estimation)</>}</div>
+      {valid && <details><summary className="cursor-pointer font-semibold">Carte mondiale des tarifs</summary>
       <WorldMap
         countries={countries}
         selectedAsic={selectedAsic}
         network={liveNetwork}
+        quantity={quantity}
+        options={options}
+        selectedPrice={customKwhPrice}
         selectedCode={selectedCountryCode}
         tariffType={tariffType}
         onSelectCountry={handleCountryChange}
-      />
+      /></details>}
 
       {/* Grille principale */}
       <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
@@ -379,12 +341,12 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label htmlFor="mining-country" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Pays d&apos;hébergement
             </label>
             <div className="relative">
               <select
-                value={selectedCountryCode}
+                id="mining-country" aria-label="Pays" value={selectedCountryCode}
                 onChange={(e) => handleCountryChange(e.target.value)}
                 className="w-full appearance-none p-3 pr-10 border border-slate-300 rounded-xl bg-slate-50/70 hover:bg-slate-50 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
               >
@@ -392,7 +354,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
                   .map((country) => {
                     const kwh =
-                      tariffType === 'industrial'
+                      country.code === selectedCountryCode && valid ? customKwhPrice : tariffType === 'industrial'
                         ? country.industrialKwhUSD
                         : country.residentialKwhUSD;
                     return (
@@ -421,33 +383,44 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
             <div className="flex justify-between text-xs font-semibold text-slate-700">
               <span>Coût électricité personnalisé</span>
               <span className="font-mono font-bold text-blue-700">
-                ${customKwhPrice} ({(customKwhPrice * usdToEur).toFixed(3).replace('.', ',')} €) / kWh
+                {valid ? `${customKwhPrice} $ (${(customKwhPrice * usdToEur).toFixed(4)} €) / kWh` : 'Vérifiez les valeurs'}
               </span>
             </div>
+            <label className="block text-xs">Tarif en $/kWh (0 à 100)
+              <input type="number" step="any" min="0" max="100" className="border rounded p-2 w-full" value={Number.isFinite(customKwhPrice) ? customKwhPrice : ''}
+                onChange={e => setCustomKwhPrice(e.target.valueAsNumber)} /></label>
             <input
               type="range"
-              min="0.01"
-              max="0.50"
-              step="0.005"
-              value={customKwhPrice}
+              min="0"
+              max={valid ? Math.max(.5, customKwhPrice) : .5}
+              step="any"
+              aria-label="Tarif en dollars par kWh" value={valid ? customKwhPrice : 0}
               onChange={(e) => setCustomKwhPrice(parseFloat(e.target.value))}
               className="w-full accent-slate-900 cursor-pointer"
             />
+            <p className="text-xs">Fonctionnement : {hoursPerDay.toFixed(2)} h/jour
+              {hoursPerDay !== 24 && <button className="ml-2 underline" onClick={() => setHours(24)}>Revenir à 24 h</button>}
+            </p>
+            {selectedCountryCode === 'FR' && tariffType === 'residential' && <details>
+              <summary className="text-xs cursor-pointer font-bold">EDF Base, HP/HC, Tempo ou surplus solaire</summary>
+              <button className="text-xs underline" onClick={() => {setCustomKwhPrice(0); setHours(24);}}>Surplus solaire seul (0 €, hypothèse 24 h)</button>
+              <FranceEnergySimulator onApply={(price, hours) => { setCustomKwhPrice(price / usdToEur); setHours(hours); }} />
+            </details>}
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label htmlFor="mining-machine" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Matériel ({coinConfig.algorithm})
             </label>
             <div className="relative">
               <select
-                value={selectedAsic.id}
+                id="mining-machine" aria-label="Machine" value={selectedAsic.id}
                 onChange={(e) => handleAsicChange(e.target.value)}
                 className="w-full appearance-none p-3 pr-10 border border-slate-300 rounded-xl bg-slate-50/70 hover:bg-slate-50 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
               >
                 {availableAsics.map((asic) => (
                   <option key={asic.id} value={asic.id}>
-                    {asic.name} — {asic.powerWatts}W
+                    {asic.name} — {asic.powerWatts}W{asic.noiseDb ? ` · ${asic.noiseDb} dB` : ""}
                   </option>
                 ))}
               </select>
@@ -468,15 +441,15 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           {/* Prix d'achat & Quantité */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Prix / machine ($)
+              <label htmlFor="mining-price" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Budget / machine (0 à 1 milliard $)
               </label>
               <input
                 type="number"
                 min="0"
-                step="50"
-                value={customHardwarePrice}
-                onChange={(e) => setCustomHardwarePrice(parseFloat(e.target.value) || 0)}
+                step="any" max="1000000000"
+                aria-invalid={!(customHardwarePrice>=0 && customHardwarePrice<=1e9)} id="mining-price" aria-label="Prix par machine en dollars de 0 à 1 milliard" value={Number.isFinite(customHardwarePrice) ? customHardwarePrice : ''}
+                onChange={e => setCustomHardwarePrice(e.target.valueAsNumber)}
                 className="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50/70 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
               />
             </div>
@@ -485,12 +458,13 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 <span>Quantité</span>
                 <span className="font-mono text-slate-900">{quantity}x</span>
               </div>
+              <small>1 à 50 machines</small>
               <input
                 type="range"
                 min="1"
                 max="50"
-                value={quantity}
-                onChange={(e) => setQuantity(parseInt(e.target.value))}
+                aria-label="Quantité de 1 à 50" value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                 className="w-full accent-slate-900 mt-2.5 cursor-pointer"
               />
             </div>
@@ -502,16 +476,16 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Mode de connexion Pool
               </span>
-              {poolMode !== 'solo' && (
+              {poolMode === 'standard' && (
                 <div className="flex items-center gap-1 text-xs text-slate-600">
-                  <span>Frais :</span>
+                  <span>Frais (0 à 10 %) :</span>
                   <input
                     type="number"
                     min="0"
                     max="10"
-                    step="0.5"
-                    value={poolFeePercent}
-                    onChange={(e) => setPoolFeePercent(parseFloat(e.target.value) || 0)}
+                    step="any"
+                    aria-invalid={!(poolFeePercent>=0 && poolFeePercent<=10)} aria-label="Frais de pool de 0 à 10 %" value={Number.isFinite(poolFeePercent) ? poolFeePercent : ''}
+                    onChange={e => setPoolFeePercent(e.target.valueAsNumber)}
                     className="w-14 p-1 border border-slate-300 rounded-lg text-right font-mono"
                   />
                   <span>%</span>
@@ -530,23 +504,23 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               >
                 <div className="text-xs font-bold">Pool Classique</div>
                 <div className={`text-[10px] ${poolMode === 'standard' ? 'text-slate-300' : 'text-slate-500'}`}>
-                  1,5% frais std
+                  {poolMode === 'standard' && Number.isFinite(poolFeePercent) ? poolFeePercent : 1.5} % de frais
                 </div>
               </button>
 
               <button
                 type="button"
-                onClick={() => handlePoolModeChange('our_pool')}
-                className={`p-2.5 rounded-xl border text-left transition cursor-pointer relative ${poolMode === 'our_pool'
+                onClick={() => handlePoolModeChange('zero')}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer relative ${poolMode === 'zero'
                   ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-xs'
                   : 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100/70'
                   }`}
               >
                 <div className="text-xs font-extrabold flex items-center gap-1">
-                  <span>Notre Pool</span>
+                  <span>Hypothèse sans commission</span>
                 </div>
-                <div className={`text-[10px] font-semibold ${poolMode === 'our_pool' ? 'text-slate-900' : 'text-amber-800'}`}>
-                  Simulation 0 % frais
+                <div className={`text-[10px] font-semibold ${poolMode === 'zero' ? 'text-slate-900' : 'text-amber-800'}`}>
+                  Simulation uniquement
                 </div>
               </button>
 
@@ -578,7 +552,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                     }}
                     className="rounded accent-slate-900 w-4 h-4"
                   />
-                  <span>Récupération de chaleur (-70% coût élec.)</span>
+                  <span>Récupération de chaleur</span>
                 </label>
                 <button
                   type="button"
@@ -588,7 +562,14 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   {showHeatGuide ? 'Masquer' : 'Guide chaleur'}
                 </button>
               </div>
-
+              {useHeatRecovery && <div className="grid gap-2 sm:grid-cols-3 text-xs">
+                {([['Mois de chauffe/an', months, setMonths, 12], ['Coût remplacé (€/kWh)', rate, setRate, 100],
+                  ['Rendement (%)', efficiency, setEfficiency, 100]] as const).map(([label, value, update, max]) =>
+                  <label key={label}>{label}<input className="w-full border rounded p-2" type="number" min="0" max={max} step="any"
+                    value={value} onChange={e => update(Math.min(max, Math.max(0, Number(e.target.value))))} /></label>)}
+              </div>}
+              <button type="button" className="font-bold underline disabled:opacity-40" disabled={!valid} onClick={copySimulation}>Copier la simulation</button>
+              <p className="break-all text-xs" role="status">{valid && share}</p>
               {showHeatGuide && (
                 <div className="p-3.5 bg-amber-50/90 border border-amber-200 rounded-xl text-xs text-slate-700 space-y-2.5 leading-relaxed">
                   <div className="font-bold text-amber-950">
@@ -597,8 +578,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   <p>
                     99 % de l&apos;électricité consommée par votre installation (
                     <strong>{totalWatts.toLocaleString('fr-FR')} W</strong>) est dissipée en
-                    chaleur. En remplaçant vos radiateurs électriques, vous réduisez la facture nette d&apos;environ{' '}
-                    <strong>70 % sur l&apos;année</strong>.
+                    chaleur. La déduction annuelle dépend du chauffage réellement remplacé.
                   </p>
                   <ul className="list-disc pl-4 space-y-1 text-slate-700">
                     <li>
@@ -613,7 +593,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   </ul>
                   <div className="pt-2 border-t border-amber-200/80 flex flex-wrap gap-2">
                     <a
-                      href={formatAffiliateUrl(AFFILIATE_CONFIG.wattmeterUrl)}
+                      href={RESOURCES.wattmeterUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
@@ -621,7 +601,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                       Prise wattmètre 16A →
                     </a>
                     <a
-                      href={formatAffiliateUrl(AFFILIATE_CONFIG.insulatedDuctUrl)}
+                      href={RESOURCES.insulatedDuctUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
@@ -629,7 +609,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                       Gaine isolée 150mm →
                     </a>
                     <a
-                      href={formatAffiliateUrl(AFFILIATE_CONFIG.extractorFanUrl)}
+                      href={RESOURCES.extractorFanUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-950 hover:bg-amber-100 transition"
@@ -643,7 +623,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           </div>
         </div>
 
-        {/* Panneau des résultats avec amortissement matériel */}
+        {!result ? <p role="alert" className="p-5 bg-amber-50 rounded-xl">Calcul et partage suspendus. Vérifiez le tarif, le budget et les frais.</p> : (
         <div
           className={`p-6 rounded-2xl border-2 flex flex-col justify-between shadow-xs ${result.isProfitable
             ? 'bg-gradient-to-b from-emerald-50/80 to-white border-emerald-500/80'
@@ -661,7 +641,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               >
                 {result.isProfitable
                   ? result.roiDays
-                    ? `ROI en ${result.roiDays} j`
+                    ? `Retour statique en ${result.roiDays} j`
                     : 'Cashflow positif'
                   : 'Déficitaire'}
               </span>
@@ -669,15 +649,18 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
 
             {selectedCountry.legalStatus === 'banned' && (
               <div className="mb-4 p-3 bg-amber-100 border border-amber-400 text-amber-950 text-xs rounded-xl font-medium">
-                Attention : Le minage de cryptomonnaies est officiellement interdit dans ce pays.
+                Attention : Restrictions signalées, à vérifier auprès des autorités locales.
               </div>
             )}
 
             {isSoloMining && result.soloBlockDays && (
               <div className="mb-4 p-3 bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs rounded-xl">
-                <strong>Espérance Solo :</strong> en moyenne 1 bloc ({currentBlockReward}{' '}
+                <p>Un mois sans bloc coûte {(result.dailyPowerCostUSD*30.4375).toFixed(2)} $ en électricité.
+                  Probabilité de trouver au moins un bloc : {(-Math.expm1(-result.expectedBlocksPerDay*30.4375)*100).toPrecision(4)} %. Frais de transaction exclus.</p>
+                <strong>Espérance solo :</strong> en moyenne 1 bloc ({currentBlockReward}{' '}
                 {coinConfig.symbol}) tous les{' '}
                 <strong>{result.soloBlockDays.toLocaleString('fr-FR')} jours</strong>.
+                {selectedCoin === 'BTC' && <> Probabilité par bloc : {Math.min(1, selectedAsic.hashrate * quantity / (liveNetwork.networkHashrateEH * 1e6)).toExponential(3)}</>}
               </div>
             )}
 
@@ -685,7 +668,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
             <div className="p-4 bg-white rounded-xl border border-slate-200/90 shadow-2xs mb-4 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Cashflow net / mois
+                  Solde mensuel moyen
                 </div>
                 <div className="text-[11px] text-slate-400 mt-0.5">
                   Frais pool : {isSoloMining ? '0%' : `${poolFeePercent}%`}
@@ -728,13 +711,13 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   {result.roiDays
                     ? classifyRoi(result.roiDays).status === 'obsolescence_risk'
                       ? `> 4 ans (${result.roiDays} j — risque obsolescence)`
-                      : `${result.roiDays} jours (${(result.roiDays / 30.42).toFixed(1).replace('.', ',')} mois)`
+                      : `${result.roiDays} jours (${(result.roiDays / 30.4375).toFixed(1).replace('.', ',')} mois)`
                     : 'Jamais (à perte)'}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1.5 border-t border-slate-100">
                 <span className="font-semibold text-slate-700">
-                  Bénéfice réel An 1 (machine déduite) :
+                  Solde estimé après achat (an 1)
                 </span>
                 <span
                   className={`font-mono font-extrabold text-sm ${result.netProfitAfter1YearUSD >= 0 ? 'text-emerald-700' : 'text-rose-700'
@@ -749,7 +732,19 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               </div>
             </div>
 
-            {/* Détails quotidiens */}
+            <p className="text-xs mb-3">Matériel, électricité et frais inclus. Hors pannes, entretien, revente, fiscalité et variation du cours. Mois moyen de 30,4375 jours.</p>
+            {selectedCoin === 'BTC' && <div className="text-xs mb-3">
+              {result.roiDays && result.roiDays > estimateDaysUntilHalving2028(liveNetwork.blockHeight) && liveNetwork.blockHeight < 1050000 ?
+                'Réduction de récompense estimée avant amortissement. ' : null}
+              <Link className="underline" href={`/outils?hw=${result.totalHardwareCostUSD}&hashrate=${selectedAsic.hashrate*quantity*hoursPerDay/24}&watts=${totalWatts*hoursPerDay/24}&fee=${poolFeePercent}&kwh=${customKwhPrice}`}>Comparer avec le DCA et le halving (puissance moyenne, hors chauffage)</Link>
+            </div>}
+            <div className="text-xs space-y-1">
+              <p>Production brute · {(result.dailyCoins / (1 - poolFeePercent/100)).toFixed(8)} {coinConfig.symbol}/j · {result.grossRevenueUSD.toFixed(4)} $/j</p>
+              <p>Commission · {(result.grossRevenueUSD-result.dailyRevenueUSD).toFixed(4)} $/j</p>
+              <p>Facture brute · {(totalWatts*hoursPerDay/1000).toFixed(3)} kWh/j · {result.dailyPowerCostUSD.toFixed(4)} $/j</p>
+              <p>Chaleur valorisée · {(result.dailyPowerCostUSD-result.effectiveDailyPowerCostUSD).toFixed(4)} $/j</p>
+              <p>Solde avant achat · {result.dailyProfitUSD.toFixed(4)} $/j</p>
+            </div>
             <div className="space-y-2 text-xs sm:text-sm">
               <div className="flex justify-between border-b border-slate-200/70 pb-2">
                 <span className="text-slate-600">{coinConfig.symbol} minés / jour</span>
@@ -763,7 +758,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-200/70 pb-2">
-                <span className="text-slate-600">Revenu brut / jour</span>
+                <span className="text-slate-600">Revenu après frais / jour</span>
                 <span className="font-mono font-bold text-slate-900">
                   +${result.dailyRevenueUSD.toFixed(2)}
                   <span className="ml-1.5 text-xs font-normal text-slate-500">
@@ -776,17 +771,17 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   Coût électricité / jour {useHeatRecovery ? '(net chauffage)' : ''}
                 </span>
                 <span className="font-mono font-bold text-rose-600">
-                  -${result.effectiveDailyPowerCostUSD.toFixed(2)}
+                  {result.effectiveDailyPowerCostUSD < 0 ? '+' : '-'}${Math.abs(result.effectiveDailyPowerCostUSD).toFixed(2)}
                   <span className="ml-1.5 text-xs font-normal text-rose-500/80">
                     ({toEur(-result.effectiveDailyPowerCostUSD)})
                   </span>
                 </span>
               </div>
 
-              {/* Encadré Break-Even */}
+              {/* Seuils de rentabilité */}
               <div className="mt-3 p-3 bg-slate-50/90 rounded-xl border border-slate-200/80 space-y-1.5 text-xs">
                 <div className="font-bold text-slate-700 uppercase tracking-wide text-[11px]">
-                  Seuils d&apos;équilibre (Break-Even)
+                  Seuils de rentabilité
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Tarif élec. max rentable :</span>
@@ -815,14 +810,14 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 <div className="space-y-0.5">
                   <div className="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    <span>Pool {coinConfig.symbol} Stratum V2 • Bientôt</span>
+                    <span>Comparer les pools</span>
                   </div>
                   <div className="text-xs text-slate-200">
-                    {ourPoolBonusYearlyUSD > 1 ? (
+                    {savings > 0 ? (
                       <>
                         Écart estimé :{' '}
                         <strong className="text-emerald-400">
-                          +{(ourPoolBonusYearlyUSD / 2).toFixed(2)} $
+                          +{savings.toFixed(2)} $
                         </strong>{' '}
                         sur 6 mois (scénario 0 % frais)
                       </>
@@ -832,14 +827,13 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                   </div>
                 </div>
                 <span className="text-xs font-bold text-amber-400 group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-                  Accès Bêta →
+                  Comparateur →
                 </span>
               </div>
             </Link>
 
             <a
-              href={formatAffiliateUrl(selectedAsic.affiliateUrl)}
-              onClick={() => trackEvent('affiliate_click', selectedAsic.name)}
+              href={selectedAsic.affiliateUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="block w-full text-center bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-semibold py-2.5 px-4 rounded-xl text-xs transition"
@@ -849,20 +843,20 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
 
             {!result.isProfitable && (
               <a
-                href={formatAffiliateUrl(AFFILIATE_CONFIG.paraguayHostingUrl)}
+                href={RESOURCES.paraguayHostingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-center text-xs text-slate-600 hover:text-slate-950 bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border border-slate-200 transition"
               >
                 Trop cher chez vous ? Hébergez au{' '}
-                <strong>Paraguay (tarif industriel estimé : $0.042/kWh — hors frais hosting)</strong> →
+                <strong>Paraguay (tarif industriel estimé : ${countries.find(c => c.code === 'PY')?.industrialKwhUSD}/kWh — hors frais hosting)</strong> →
               </a>
             )}
           </div>
-        </div>
+        </div>)}
       </div>
 
-      {/* Tableau comparatif rapide des pays */}
+      {valid && (
       <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
         <div className="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -877,7 +871,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
-              value={countrySearch}
+              aria-label="Rechercher un pays" value={countrySearch}
               onChange={(e) => setCountrySearch(e.target.value)}
               placeholder="Rechercher un pays (ex: France, Japon)..."
               className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 w-56"
@@ -897,7 +891,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
               <tr>
                 <th className="p-4">Pays</th>
                 <th className="p-4">Tarif kWh</th>
-                <th className="p-4">Cashflow / mois</th>
+                <th className="p-4">Solde / mois</th>
                 <th className="p-4">Remboursée en</th>
                 <th className="p-4 text-right">Fiche Pays</th>
               </tr>
@@ -914,17 +908,11 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                 })
                 .map((c) => {
                   const kwh =
-                    tariffType === 'industrial' ? c.industrialKwhUSD : c.residentialKwhUSD;
+                    c.code === selectedCountryCode ? customKwhPrice : tariffType === 'industrial' ? c.industrialKwhUSD : c.residentialKwhUSD;
                   return {
                     country: c,
                     kwh,
-                    sim: calculateMiningProfitability(selectedAsic, kwh, quantity, liveNetwork, {
-                      poolFeePercent,
-                      isSoloMining,
-                      useHeatRecovery,
-                      heatingOffsetPercent: 70,
-                      customHardwarePriceUSD: customHardwarePrice,
-                    }),
+                    sim: calculateMiningProfitability(selectedAsic, kwh, quantity, liveNetwork, options),
                   };
                 })
                 .sort((a, b) => b.sim.monthlyProfitUSD - a.sim.monthlyProfitUSD)
@@ -942,7 +930,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                         <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                           {country.code}
                         </span>
-                        <span>{country.name}</span>
+                        <span>{country.name}{country.legalStatus !== 'legal' && ' · Restrictions à vérifier'}</span>
                       </td>
                       <td className="p-4 font-mono text-slate-600">${kwh}</td>
                       <td
@@ -955,11 +943,11 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
                         </span>
                       </td>
                       <td className="p-4 font-mono text-xs text-slate-700">
-                        {sim.roiDays ? `${sim.roiDays} jours` : 'Jamais'}
+                        {sim.roiDays && sim.roiDays > 1460 ? classifyRoi(sim.roiDays).label : sim.roiDays ? `${sim.roiDays} jours` : 'Jamais'}
                       </td>
                       <td className="p-4 text-right">
                         <Link
-                          href={`/country/${country.code.toLowerCase()}`}
+                          href={`/pays/${country.code.toLowerCase()}?${simulation(country.code, kwh)}`}
                           onClick={(e) => e.stopPropagation()}
                           className="text-blue-600 hover:underline font-semibold text-xs"
                         >
@@ -972,7 +960,7 @@ export default function MiningCalculator({ asics, countries, network }: Props) {
             </tbody>
           </table>
         </div>
-      </div>
+      </div>)}
     </div>
   );
 }

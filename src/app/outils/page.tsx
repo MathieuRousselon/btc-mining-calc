@@ -13,11 +13,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/outils' },
   title: 'Outils Minage : Miner vs DCA, Mode France EDF & Catalogue ASIC',
   description:
-    'Compare le minage Bitcoin face au DCA avec Halving 2028, simule ton contrat électricité France (Base, HP/HC, Tempo, surplus solaire) et filtre les ASICs récents.',
+    'Comparez le minage Bitcoin face au DCA avec Halving 2028, simulez votre contrat électricité France (Base, HP/HC, Tempo, surplus solaire) et filtrez les ASICs récents.',
 };
 
 interface PageProps {
   searchParams: Promise<{
+    [key: string]: string | undefined;
     kwh?: string;
     hashrate?: string;
     watts?: string;
@@ -29,11 +30,15 @@ interface PageProps {
 export default async function OutilsPage({ searchParams }: PageProps) {
   const [market, sp] = await Promise.all([getLiveMarketSnapshot(), searchParams]);
 
+  const frozen = sp.v === '1';
+  const snapshot = frozen ? sp : { fee: sp.fee };
+  const broken = frozen && ['fee','months','growth','start','end','height','diff','reward','kwh','hw','watts','hashrate','halving']
+    .some(k => typeof sp[k] !== 'string' || !sp[k]?.trim() || !Number.isFinite(Number(sp[k])));
   return (
     <main className="py-10 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 border border-slate-800 space-y-4">
-          <OutdatedDataBanner market={market} />
+          {frozen ? <p>Simulation figée · valeurs du lien, sans actualisation des cours.</p> : <OutdatedDataBanner market={market} />}
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Outils avancés de décision minage
           </h1>
@@ -56,7 +61,8 @@ export default async function OutilsPage({ searchParams }: PageProps) {
           </div>
         </div>
 
-        <MinerVsDcaTool
+        {broken || (sp.v && !frozen) ? <p role="alert">Lien de simulation incomplet ou incompatible.</p> : <MinerVsDcaTool
+          key={JSON.stringify(sp)} snapshot={snapshot}
           initialBtcPriceUSD={market.btcPriceUSD}
           initialDifficulty={market.difficulty}
           initialBlockRewardBTC={market.blockRewardBTC}
@@ -66,9 +72,9 @@ export default async function OutilsPage({ searchParams }: PageProps) {
           initialWatts={sp.watts}
           initialHwCostUSD={sp.hw}
           initialHalving={sp.halving !== '0'}
-        />
+        />}
 
-        <FranceEnergySimulator />
+        <div id="france"><FranceEnergySimulator /></div>
 
         <ModernAsicCatalog />
 

@@ -6,8 +6,9 @@
     "manufacturer": "Bitmain",
     "hashrate": 270,
     "powerWatts": 3645,
-    "priceUSD": 6200,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-xp-270th"
+    "priceUSD": 3214,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antmine-s21-xp-270th",
+    "noiseDb": 75
   },
   {
     "id": "antminer-s21",
@@ -16,18 +17,97 @@
     "manufacturer": "Bitmain",
     "hashrate": 200,
     "powerWatts": 3500,
-    "priceUSD": 4200,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-200th"
+    "priceUSD": 1098,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-200th",
+    "noiseDb": 75
   },
   {
     "id": "bitaxe-gamma",
     "coin": "BTC",
-    "name": "Bitaxe Gamma (1.2 TH/s - Silencieux)",
+    "name": "Bitaxe Gamma 601 (1.2 TH/s)",
     "manufacturer": "Open Source",
     "hashrate": 1.2,
-    "powerWatts": 18,
-    "priceUSD": 170,
-    "affiliateUrl": "https://www.amazon.fr/s?k=Bitaxe+Gamma+601"
+    "powerWatts": 17,
+    "priceUSD": 81,
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitaxe/gamma-601",
+    "noiseDb": 35
+  },
+  {
+    "id": "nerdqaxe-pp",
+    "coin": "BTC",
+    "name": "NerdQaxe++ Rev. 7 (4.8 TH/s)",
+    "manufacturer": "Open Source",
+    "hashrate": 4.8,
+    "powerWatts": 69.5,
+    "noiseDb": 35,
+    "priceUSD": 350,
+    "affiliateUrl": "https://www.solosatoshi.com/product/nerdqaxe-plus-plus/"
+  },
+  {
+    "id": "whatsminer-m70",
+    "coin": "BTC",
+    "name": "WhatsMiner M70 (214 TH/s)",
+    "manufacturer": "MicroBT",
+    "hashrate": 214,
+    "powerWatts": 3140,
+    "noiseDb": 75,
+    "priceUSD": 2700,
+    "affiliateUrl": "https://www.whatsminer.com"
+  },
+  {
+    "id": "whatsminer-m60",
+    "coin": "BTC",
+    "name": "WhatsMiner M60 (172 TH/s)",
+    "manufacturer": "MicroBT",
+    "hashrate": 172,
+    "powerWatts": 3422,
+    "noiseDb": 75,
+    "priceUSD": 1400,
+    "affiliateUrl": "https://www.whatsminer.com"
+  },
+  {
+    "id": "avalon-nano-3s",
+    "coin": "BTC",
+    "name": "Avalon Nano 3S (6 TH/s)",
+    "manufacturer": "Canaan",
+    "hashrate": 6,
+    "powerWatts": 140,
+    "noiseDb": 40,
+    "priceUSD": 230,
+    "affiliateUrl": "https://www.canaan.io"
+  },
+  {
+    "id": "avalon-a16",
+    "coin": "BTC",
+    "name": "Avalon A16 (282 TH/s)",
+    "manufacturer": "Canaan",
+    "hashrate": 282,
+    "powerWatts": 3900,
+    "noiseDb": 75,
+    "priceUSD": 4230,
+    "affiliateUrl": "https://www.canaan.io"
+  },
+  {
+    "id": "antminer-s21-plus",
+    "coin": "BTC",
+    "name": "Antminer S21+ (216 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 216,
+    "powerWatts": 3564,
+    "noiseDb": 75,
+    "priceUSD": 2100,
+    "affiliateUrl": "https://www.bitmain.com"
+  },
+  {
+    "id": "antminer-s23",
+    "coin": "BTC",
+    "name": "Antminer S23 (318 TH/s)",
+    "manufacturer": "Bitmain",
+    "hashrate": 318,
+    "powerWatts": 3498,
+    "noiseDb": 75,
+    "priceUSD": 8268,
+    "affiliateUrl": "https://www.bitmain.com"
   },
   {
     "id": "antminer-ks5-pro",

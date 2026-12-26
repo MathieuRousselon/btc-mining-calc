@@ -12,7 +12,7 @@ interface Props {
 }
 
 /**
- * Composant SSR/SSG à insérer dans src/app/country/[code]/page.tsx
+ * Composant SSR/SSG à insérer dans src/app/pays/[code]/page.tsx
  * Rend chaque fiche pays réellement unique (classement mondial, contexte local, FAQ dynamique,
  * JSON-LD FAQPage et maillage interne vers 5 pays au tarif proche).
  */
@@ -105,7 +105,7 @@ export default function CountrySeoSection({ countryCode, countryName }: Props) {
           {enrichment.similarTariffCountries.map((other) => (
             <Link
               key={other.code}
-              href={`/country/${other.code.toLowerCase()}`}
+              href={`/pays/${other.code.toLowerCase()}`}
               className="rounded-xl bg-white border border-slate-200 hover:border-slate-900 p-3 transition"
             >
               <div className="font-bold text-slate-900 truncate">{other.name}</div>

@@ -39,10 +39,10 @@ export default function OutdatedDataBanner({ market }: Props) {
   return (
     <div className="rounded-xl bg-rose-500/20 border border-rose-400/40 px-4 py-2.5 text-xs text-rose-100 space-y-1">
       <div className="font-bold">
-        Flux temps réel partiellement indisponible — aucune valeur périmée affichée en secret
+        {market.btcPriceUSD ? 'Cours en cache ou réseau incomplet' : 'Cours indisponible'}
       </div>
       <p className="text-rose-200/90">
-        {market.warnings.join(' ')} Dernier essai : {formattedDate}. Saisis les paramètres manuellement ci-dessous ou réessaie dans quelques minutes.
+        {market.warnings.join(' ')} {market.btcPriceUSD ? 'Cours du' : 'Dernier essai le'} {formattedDate}. Saisis les paramètres manuellement ci-dessous ou réessaie dans quelques minutes.
       </p>
     </div>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import TelemetryTracker from '@/components/TelemetryTracker';
 import { SITE_CONFIG } from '@/config/brand';
 import { buildWebsiteJsonLd } from '@/lib/seoSchemas';
 import './globals.css';
@@ -18,6 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  referrer: 'no-referrer',
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
     default: `${SITE_CONFIG.shortName} — Simulateur Rentabilité Minage Crypto & Outils Solo`,
@@ -82,7 +82,7 @@ export default function RootLayout({
             __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c'),
           }}
         />
-        <TelemetryTracker />
+
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

@@ -1,8 +1,5 @@
-import { CoinId, NetworkData } from '@/types/mining';
+import type { CoinId, NetworkData } from '@/types/mining';
 import { COINS } from '@/data/coins';
-
-// Ratio de secours relevé sur mempool.space le 26/12/2026 (évite EUR=88000 incohérent ou division par 0)
-const FALLBACK_USD_PER_EUR = 1.0694;
 
 async function fetchJsonSafe(url: string, revalidate = 90) {
   try {
@@ -23,9 +20,9 @@ const positiveNumber = (val: unknown): number | null => {
   return Number.isFinite(num) && num > 0 ? num : null;
 };
 
-export async function getBitcoinNetworkData(): Promise<NetworkData> {
+export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
   const [
-    prices,
+    prices, height,
     btcHashrate,
     btcDiffAdj,
     altPrices,
@@ -42,11 +39,12 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
     alphStats,
   ] = await Promise.all([
     fetchJsonSafe('https://mempool.space/api/v1/prices', 60),
+    fetchJsonSafe('https://mempool.space/api/blocks/tip/height', 60),
     fetchJsonSafe('https://mempool.space/api/v1/mining/hashrate/1w', 60),
     fetchJsonSafe('https://mempool.space/api/v1/difficulty-adjustment', 60),
     fetchJsonSafe(
-      'https://api.coingecko.com/api/v3/simple/price?ids=kaspa,alephium,litecoin,dogecoin,monero,zcash,ethereum-classic,ravencoin,ergo&vs_currencies=usd',
-      90
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,kaspa,alephium,litecoin,dogecoin,monero,zcash,ethereum-classic,ravencoin,ergo&vs_currencies=usd,eur&include_last_updated_at=true',
+      360
     ),
     fetchJsonSafe('https://api.kaspa.org/info/network', 90),
     fetchJsonSafe('https://api.kaspa.org/info/blockreward', 300),
@@ -67,15 +65,16 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
   const parse2MinersHashrate = (stats: { nodes?: { networkhashps?: string | number }[] } | null) =>
     positiveNumber(stats?.nodes?.[0]?.networkhashps);
 
-  const liveBtcUsd = positiveNumber(prices?.USD);
-  const liveBtcEur = positiveNumber(prices?.EUR);
-  const liveBtcDiff = positiveNumber(btcHashrate?.currentDifficulty);
-  const liveBtcHashrate = positiveNumber(btcHashrate?.currentHashrate);
-
-  const btcPriceUSD = liveBtcUsd ?? COINS.BTC.defaultPriceUSD;
-  const btcPriceEUR = liveBtcEur ?? Number((btcPriceUSD / FALLBACK_USD_PER_EUR).toFixed(2));
-  const btcDiff = liveBtcDiff ?? COINS.BTC.defaultDifficulty;
-  const btcIsFullyLive = Boolean(liveBtcUsd && liveBtcEur && liveBtcDiff);
+  const usePrimary = positiveNumber(prices?.USD) && positiveNumber(prices?.EUR) && positiveNumber(prices?.time);
+  const btcPriceUSD = positiveNumber(usePrimary ? prices.USD : altPrices?.bitcoin?.usd);
+  const btcPriceEUR = positiveNumber(usePrimary ? prices.EUR : altPrices?.bitcoin?.eur);
+  const timestamp = positiveNumber(usePrimary ? prices.time : altPrices?.bitcoin?.last_updated_at);
+  const btcDiff = positiveNumber(btcHashrate?.currentDifficulty);
+  const hashrate = positiveNumber(btcHashrate?.currentHashrate);
+  if (!timestamp || timestamp > Date.now()/1000 + 300 || !btcPriceUSD || !btcPriceEUR ||
+      !btcDiff || !hashrate || !Number.isSafeInteger(height) || height <= 0) return null;
+  const reward = 50 / 2 ** Math.floor(height / 210000);
+  const btcIsFullyLive = Date.now() - timestamp * 1000 < 300000;
 
   const kasPrice = positiveNumber(altPrices?.kaspa?.usd);
   const alphPrice = positiveNumber(altPrices?.alephium?.usd);
@@ -115,22 +114,27 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
     ERG: Boolean(ergPrice && ergDiffLive),
   };
 
-  const updatedAt =
-    btcIsFullyLive && typeof prices?.time === 'number'
-      ? new Date(prices.time * 1000).toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Europe/Paris',
-      })
-      : 'Mode secours (flux live indisponible)';
+  const sampledAt = Date.now();
+  const quoteTimes: Partial<Record<CoinId, number>> = { BTC: timestamp * 1000 };
+  const names = { KAS:'kaspa', ALPH:'alephium', LTC:'litecoin', XMR:'monero', ZEC:'zcash',
+    ETC:'ethereum-classic', RVN:'ravencoin', ERG:'ergo' };
+  for (const [symbol, key] of Object.entries(names)) {
+    const coin = symbol as CoinId;
+    const time = positiveNumber(altPrices?.[key]?.last_updated_at);
+    if (time && time*1000 <= sampledAt + 300000) quoteTimes[coin] = time*1000;
+    liveStatus[coin] = liveStatus[coin] && !!quoteTimes[coin] && sampledAt - quoteTimes[coin]! < 300000;
+  }
+  const updatedAt = new Date(timestamp * 1000).toLocaleString('fr-FR', {
+    dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris',
+  });
 
   return {
+    blockHeight: height, quoteTimes, sampledAt,
+    btcSource: usePrimary ? 'mempool.space' : 'CoinGecko',
     btcPriceUSD,
     btcPriceEUR,
     difficulty: btcDiff,
-    networkHashrateEH: liveBtcHashrate
-      ? liveBtcHashrate / 1e18
-      : COINS.BTC.defaultNetworkHashrate / 1e18,
+    networkHashrateEH: hashrate / 1e18,
     difficultyChangePercent:
       typeof btcDiffAdj?.difficultyChange === 'number' && Number.isFinite(btcDiffAdj.difficultyChange)
         ? btcDiffAdj.difficultyChange
@@ -139,7 +143,7 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
       typeof btcDiffAdj?.remainingBlocks === 'number' && Number.isFinite(btcDiffAdj.remainingBlocks)
         ? btcDiffAdj.remainingBlocks
         : 0,
-    blockReward: COINS.BTC.blockReward,
+    blockReward: reward,
     updatedAt,
     prices: {
       BTC: btcPriceUSD,
@@ -169,7 +173,7 @@ export async function getBitcoinNetworkData(): Promise<NetworkData> {
       ALPH: alphHashrateLive ?? COINS.ALPH.defaultNetworkHashrate,
     },
     blockRewards: {
-      BTC: COINS.BTC.blockReward,
+      BTC: reward,
       KAS: kasBlockReward,
       ALPH: COINS.ALPH.blockReward,
       LTC: COINS.LTC.blockReward,

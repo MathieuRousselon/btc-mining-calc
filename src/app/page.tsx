@@ -5,6 +5,8 @@ import asicsData from '@/data/asics.json';
 import countriesData from '@/data/countries.json';
 import { AsicMiner, CountryData } from '@/types/mining';
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const networkData = await getBitcoinNetworkData();
   const countries = countriesData as CountryData[];
@@ -15,12 +17,12 @@ export default async function HomePage() {
     '@graph': [
       {
         '@type': 'WebApplication',
-        name: 'HashAtlas — Simulateur de Rentabilité du Minage Crypto',
+        name: 'MiningCalc — Simulateur de Rentabilité du Minage Crypto',
         url: siteUrl,
         applicationCategory: 'FinanceApplication',
         operatingSystem: 'Web',
         inLanguage: 'fr',
-        description: `Simulateur interactif de rentabilité du minage sur 9 cryptomonnaies Proof-of-Work et ${countries.length} pays avec cours et difficultés réseau en temps réel.`,
+        description: `Simulateur interactif de rentabilité du minage sur 9 cryptomonnaies Proof-of-Work et ${countries.length} pays avec cours et difficultés réseau selon disponibilité.`,
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -35,7 +37,7 @@ export default async function HomePage() {
             name: 'Comment calculer la rentabilité du minage de Bitcoin ou de crypto en 2026 ?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'La rentabilité nette dépend de trois paramètres : le hashrate et la consommation électrique (Watts) de votre machine ASIC/GPU, la difficulté et la récompense du réseau en temps réel, et le coût du kWh dans votre pays (résidentiel ou industriel).',
+              text: 'La rentabilité nette dépend de trois paramètres : le hashrate et la consommation électrique (Watts) de votre machine ASIC/GPU, la difficulté et la récompense du réseau selon disponibilité, et le coût du kWh dans votre pays (résidentiel ou industriel).',
             },
           },
           {
@@ -72,13 +74,14 @@ export default async function HomePage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>9 Algorithmes PoW • {countries.length} Pays • Données Temps Réel</span>
+              <span>9 Algorithmes PoW • {countries.length} Pays • Données et estimations</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               Où est-il rentable de miner de la Crypto ?
             </h1>
+            <a className="font-bold underline" href="#calcul">Aller au calcul</a>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Calculez votre cashflow net, votre délai d&apos;amortissement matériel et comparez l&apos;impact des frais de pool en direct sur {countries.length} pays.
+              Calculez votre solde estimé, votre délai d&apos;amortissement matériel et comparez l&apos;impact des frais de pool sur {countries.length} pays.
             </p>
           </div>
 
@@ -87,16 +90,16 @@ export default async function HomePage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200/90 text-xs font-bold transition self-start md:self-auto"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Nos pools Stratum V2 à 0 % pendant 6 mois →</span>
+            <span>Comparer les pools →</span>
           </Link>
         </div>
       </div>
 
-      <MiningCalculator
+      {networkData ? <MiningCalculator
         asics={asicsData as AsicMiner[]}
         countries={countries}
         network={networkData}
-      />
+      /> : <p role="status" className="p-8 text-center">Données réseau indisponibles. <Link href="/outils">Simuler avec vos propres valeurs</Link></p>}
 
       {/* Section FAQ éditoriale SEO */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 mt-10">
@@ -110,7 +113,7 @@ export default async function HomePage() {
                 Comment est calculé le profit net ?
               </h3>
               <p className="text-slate-600 text-xs leading-relaxed">
-                Le simulateur interroge en direct la difficulté et la récompense de chaque bloc (BTC, KAS, ALPH, LTC+DOGE, XMR, ZEC, ETC, RVN, ERG), déduit les frais de pool et soustrait le coût électrique exact selon le tarif du pays choisi.
+                Le simulateur utilise les cours et les données réseau disponibles. Les valeurs de remplacement sont des estimations. Les frais de pool et la facture électrique sont déduits des recettes.
               </p>
             </div>
             <div className="space-y-1.5">
@@ -118,24 +121,27 @@ export default async function HomePage() {
                 Pourquoi le tarif du kWh est-il décisif ?
               </h3>
               <p className="text-slate-600 text-xs leading-relaxed">
-                L&apos;électricité représente 70 % à 90 % des coûts opérationnels d&apos;une ferme de minage. Un écart de 0,04 $/kWh contre 0,25 $/kWh détermine directement si un ASIC est amorti en 14 mois ou déficitaire.
+                La facture dépend de la puissance et des heures de fonctionnement. Vérifiez le prix du kWh sur votre contrat avant de comparer les machines.
               </p>
             </div>
             <div className="space-y-1.5">
               <h3 className="font-bold text-slate-900">
-                Comment réduire les frais de pool à 0 % ?
+                Que signifie le scénario sans commission ?
               </h3>
               <p className="text-slate-600 text-xs leading-relaxed">
-                Les pools classiques prélèvent 1 % à 2,5 % de vos récompenses. En réservant votre accès sur{' '}
-                <Link href="/pools" className="text-amber-700 font-semibold hover:underline">
-                  nos futures pools Stratum V2
-                </Link>
-                , vous bénéficiez de 0 % de frais pendant les 6 premiers mois.
+                Le mode sans commission est une hypothèse de calcul. Consultez les conditions de chaque opérateur dans le <Link href="/pools" className="underline">comparateur des pools</Link>.
               </p>
             </div>
           </div>
         </div>
       </section>
+      <details className="max-w-5xl mx-auto px-6 my-8">
+        <summary className="cursor-pointer font-bold">Comparer le coût du minage dans {countries.length} pays</summary>
+        <nav aria-label="Fiches par pays" className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm py-5">
+          {[...countries].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(c =>
+            <Link prefetch={false} key={c.code} className="underline" href={'/pays/'+c.code.toLowerCase()}>{c.name}</Link>)}
+        </nav>
+      </details>
     </main>
   );
 }

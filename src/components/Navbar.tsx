@@ -51,7 +51,7 @@ export default function Navbar() {
           {navItems.map((item) => {
             const isActive =
               item.href === '/'
-                ? pathname === '/' || pathname.startsWith('/country/')
+                ? pathname === '/' || pathname.startsWith('/pays/')
                 : pathname.startsWith(item.href);
 
             return (

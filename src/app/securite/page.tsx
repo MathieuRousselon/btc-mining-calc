@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import SecurityChecklist from '@/components/SecurityChecklist';
-import { AFFILIATE_CONFIG } from '@/config/affiliates';
+import { RESOURCES } from '@/config/resources';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/securite' },
@@ -56,7 +56,7 @@ export default function SecurityAndCryptoPage() {
                   href="/pools"
                   className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900"
                 >
-                  Découvrir nos futures pools natives Stratum V2 →
+                  Comparer les pools et les protocoles →
                 </Link>
               </div>
             </div>
@@ -88,7 +88,7 @@ export default function SecurityAndCryptoPage() {
             </div>
             <div className="flex gap-3">
               <a
-                href={AFFILIATE_CONFIG.ledgerUrl}
+                href={RESOURCES.ledgerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition"
@@ -96,7 +96,7 @@ export default function SecurityAndCryptoPage() {
                 Découvrir Ledger →
               </a>
               <a
-                href={AFFILIATE_CONFIG.trezorUrl}
+                href={RESOURCES.trezorUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-xs font-bold rounded-xl transition"

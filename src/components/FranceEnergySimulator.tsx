@@ -10,12 +10,12 @@ import {
   TEMPO_DAYS_PER_YEAR,
 } from '@/data/franceTariffs';
 
-export default function FranceEnergySimulator() {
+export default function FranceEnergySimulator({ onApply }: { onApply?: (price: number, hours: number) => void }) {
   const [mode, setMode] = useState<FranceTariffMode>('hphc');
   const [watts, setWatts] = useState('800');
   const [baseRate, setBaseRate] = useState(String(FRANCE_EDF_BASE_EUR_KWH));
   const [hcRate, setHcRate] = useState(String(FRANCE_EDF_HC_EUR_KWH));
-  const [hpRate, setHpRate] = useState('');
+  const [hpRate, setHpRate] = useState('0.2142');
   const [hcHoursPerDay, setHcHoursPerDay] = useState('8');
   const [solarHoursPerDay, setSolarHoursPerDay] = useState('5');
   const [runDuringPeak, setRunDuringPeak] = useState(false);
@@ -54,7 +54,7 @@ export default function FranceEnergySimulator() {
   } else if (mode === 'solar_hybrid') {
     const gridHours = runDuringPeak ? Math.max(0, 24 - solarHours) : Math.min(hcHours, Math.max(0, 24 - solarHours));
     effectiveHoursPerDay = solarHours + gridHours;
-    dailyCostEur = kw * gridHours * numHc;
+    dailyCostEur = kw * (Math.min(gridHours, hcHours) * numHc + Math.max(0, gridHours - hcHours) * numHp);
     weightedRateEurKwh =
       effectiveHoursPerDay > 0 ? dailyCostEur / (kw * effectiveHoursPerDay || 1) : 0;
   } else if (mode === 'tempo') {
@@ -97,7 +97,7 @@ export default function FranceEnergySimulator() {
           Mode Énergie France : Base, HP/HC, Tempo &amp; Surplus solaire
         </h2>
         <p className="text-xs text-slate-600">
-          Base (0,2001 €) et HC (0,1589 €) reprises de l&apos;audit du {FRANCE_AUDIT_DATE} —{' '}
+          Base (0,2001 €) et HC (0,1589 €) reprises du relevé du {FRANCE_AUDIT_DATE} —{' '}
           <a
             href="https://particulier.edf.fr/fr/accueil/electricite-gaz/offres-electricite/tarif-bleu.html"
             target="_blank"
@@ -185,9 +185,9 @@ export default function FranceEnergySimulator() {
           </>
         )}
 
-        {mode === 'hphc' && (
+        {(mode === 'hphc' || mode === 'solar_hybrid') && (
           <label className="space-y-1">
-            <span className="font-semibold text-slate-700">Tarif HP (optionnel si 24h)</span>
+            <span className="font-semibold text-slate-700">Tarif HP (€/kWh, à vérifier)</span>
             <input
               type="number"
               step="0.0001"
@@ -264,7 +264,7 @@ export default function FranceEnergySimulator() {
 
       {mode === 'tempo' && !tempoComplete ? (
         <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
-          Saisis les 6 tarifs Tempo exacts de ton contrat EDF pour obtenir la moyenne pondérée annuelle (300 j Bleus / 43 j Blancs / 22 j Rouges).
+          Saisissez les 6 tarifs Tempo exacts de votre contrat EDF pour obtenir la moyenne pondérée annuelle (300 j Bleus / 43 j Blancs / 22 j Rouges).
         </div>
       ) : (
         <div className="grid sm:grid-cols-3 gap-4 text-center">
@@ -274,6 +274,8 @@ export default function FranceEnergySimulator() {
             </div>
             <div className="font-mono text-xl font-extrabold text-slate-900 mt-1">
               {weightedRateEurKwh.toFixed(4)} €/kWh
+              {onApply && <button type="button" className="block text-xs underline" disabled={!kw || !effectiveHoursPerDay}
+                onClick={() => onApply(weightedRateEurKwh, effectiveHoursPerDay)}>Appliquer ce tarif et ces horaires</button>}
             </div>
           </div>
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
@@ -286,7 +288,7 @@ export default function FranceEnergySimulator() {
           </div>
           <div className="rounded-xl bg-slate-900 text-white p-4">
             <div className="text-[11px] uppercase tracking-wider text-amber-300">
-              Facture estimée / mois (30,4 j)
+              Facture estimée / mois (30,4375 j)
             </div>
             <div className="font-mono text-xl font-extrabold mt-1">
               {(dailyCostEur * 30.4375).toFixed(2)} €

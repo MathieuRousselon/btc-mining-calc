@@ -27,6 +27,7 @@ export default function ShareSimButton({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
+      window.prompt("Copiez ce lien", fullUrl);
       setCopied(false);
     }
   };

@@ -8,13 +8,10 @@ export default function Footer() {
         <div className="space-y-1">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <span>{SITE_CONFIG.shortName} — Minage Proof-of-Work</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Flux Live
-            </span>
+
           </div>
           <p>
-            Données réseau : Mempool.space, CoinGecko, Kaspa API &amp; 2Miners. Simulations pédagogiques — pas un conseil financier.
+            Données réseau : Mempool.space, <a href="https://www.coingecko.com/en/api" rel="noreferrer" className="underline">Data provided by CoinGecko</a>, Kaspa API &amp; 2Miners. Estimations indicatives — pas de conseil financier.
           </p>
         </div>
 
@@ -37,6 +34,7 @@ export default function Footer() {
           <Link href="/api-docs" className="hover:text-slate-950 transition">
             API v1
           </Link>
+          <Link href="/sources">Sources et tarifs</Link>
           <Link href="/mentions-legales" className="hover:text-slate-950 transition underline">
             Mentions légales
           </Link>

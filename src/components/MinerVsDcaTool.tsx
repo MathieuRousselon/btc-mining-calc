@@ -6,10 +6,11 @@ import {
   compareMinerVsDca,
   dailyBtcFromSha256,
 } from '@/lib/miningMath';
-import { AFFILIATE_CONFIG } from '@/config/affiliates';
+import { RESOURCES } from '@/config/resources';
 import ShareSimButton from '@/components/ShareSimButton';
 
 interface Props {
+  snapshot: Record<string,string | undefined>;
   initialBtcPriceUSD: number | null;
   initialDifficulty: number | null;
   initialBlockRewardBTC: number | null;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 export default function MinerVsDcaTool({
-  initialBtcPriceUSD,
+  snapshot, initialBtcPriceUSD,
   initialDifficulty,
   initialBlockRewardBTC,
   initialBlockHeight,
@@ -36,34 +37,32 @@ export default function MinerVsDcaTool({
   const [hashrateTH, setHashrateTH] = useState(initialHashrateTH);
   const [watts, setWatts] = useState(initialWatts);
   const [kwhUSD, setKwhUSD] = useState(initialKwhUSD);
-  const [poolFeePct, setPoolFeePct] = useState('1');
-  const [horizonYears, setHorizonYears] = useState('3');
+  const [poolFeePct, setPoolFeePct] = useState(snapshot.fee ?? '1');
+  const [horizonMonths, setHorizonMonths] = useState(snapshot.months ?? '36');
   const [includeHalving2028, setIncludeHalving2028] = useState(initialHalving);
-  const [diffGrowthPct, setDiffGrowthPct] = useState('15');
-  const [btcStartUSD, setBtcStartUSD] = useState(
-    initialBtcPriceUSD ? String(Math.round(initialBtcPriceUSD)) : ''
-  );
-  const [btcEndUSD, setBtcEndUSD] = useState(
-    initialBtcPriceUSD ? String(Math.round(initialBtcPriceUSD)) : ''
-  );
-  const [difficultyStr, setDifficultyStr] = useState(
-    initialDifficulty ? String(Math.round(initialDifficulty)) : ''
-  );
+  const [diffGrowthPct, setDiffGrowthPct] = useState(snapshot.growth ?? '15');
+  const [btcStartUSD, setBtcStartUSD] = useState(snapshot.start ?? String(initialBtcPriceUSD ?? ''));
+  const [btcEndUSD, setBtcEndUSD] = useState(snapshot.end ?? String(initialBtcPriceUSD ?? ''));
+  const [difficultyStr, setDifficultyStr] = useState(snapshot.diff ?? String(initialDifficulty ?? ''));
 
   const numHw = Number(hwCostUSD) || 0;
   const numHash = Number(hashrateTH) || 0;
   const numWatts = Number(watts) || 0;
   const numKwh = Number(kwhUSD) || 0;
   const numFee = Number(poolFeePct) || 0;
-  const numHorizonDays = Math.max(30, Math.round((Number(horizonYears) || 1) * 365));
+  const numHorizonDays = Math.max(30, Math.round(Math.min(120, Math.max(1, Number(horizonMonths) || 1)) * 365 / 12));
   const numDiffGrowth = Number(diffGrowthPct) || 0;
   const numStart = Number(btcStartUSD) || 0;
   const numEnd = Number(btcEndUSD) || numStart;
   const numDiff = Number(difficultyStr) || 0;
-  const reward = initialBlockRewardBTC ?? 3.125;
-  const height = initialBlockHeight ?? 900_000;
+  const reward = Number(snapshot.reward ?? initialBlockRewardBTC ?? 3.125);
+  const height = Number(snapshot.height ?? initialBlockHeight ?? 0);
 
-  const ready = numStart > 0 && numDiff > 0 && numHash > 0;
+  const ready = [hwCostUSD, hashrateTH, watts, kwhUSD, poolFeePct, horizonMonths, btcStartUSD, btcEndUSD, difficultyStr]
+    .every(x => typeof x === 'string' && x.trim() && Number.isFinite(Number(x)) && Number(x) >= 0 && Number(x) < 1e30)
+    && numStart >= 1 && Number(btcEndUSD) >= 1 && numDiff >= 1 && numHash > 0 && numWatts > 0 && numFee <= 10
+    && Number.isInteger(+horizonMonths) && +horizonMonths >= 1 && +horizonMonths <= 120
+    && ['0','15','30','50'].includes(diffGrowthPct) && Number.isSafeInteger(height) && height >= 0 && reward > 0 && reward <= 50;
   const result = ready
     ? compareMinerVsDca({
         hardwareCostUSD: numHw,
@@ -77,7 +76,7 @@ export default function MinerVsDcaTool({
         blockRewardBTC: reward,
         currentBlockHeight: height,
         horizonDays: numHorizonDays,
-        includeHalving2028,
+        includeHalving2028: includeHalving2028 && height > 0,
         annualDifficultyGrowthPct: numDiffGrowth,
       })
     : null;
@@ -93,26 +92,28 @@ export default function MinerVsDcaTool({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-            Comparatif honnête
+            Projection à hypothèses constantes ou personnalisées
           </span>
           <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
             Miner vs Acheter du Bitcoin (DCA)
           </h2>
           <p className="text-xs text-slate-600 mt-1">
-            Compare l&apos;achat d&apos;un ASIC + factures d&apos;électricité face à l&apos;achat direct du même montant en BTC.
+            Comparez l&apos;achat d&apos;un ASIC + factures d&apos;électricité face à l&apos;achat direct du même montant en BTC.
           </p>
         </div>
 
-        <ShareSimButton
+        {ready && <ShareSimButton
           basePath="/outils"
           params={{
+            v: '1', months: horizonMonths, start: btcStartUSD, end: btcEndUSD, fee: poolFeePct,
+            diff: difficultyStr, growth: diffGrowthPct, height: String(height), reward: String(reward),
             kwh: kwhUSD,
             hashrate: hashrateTH,
             watts,
             hw: hwCostUSD,
             halving: includeHalving2028 ? '1' : '0',
           }}
-        />
+        />}
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
@@ -152,7 +153,7 @@ export default function MinerVsDcaTool({
           <input
             type="number"
             min="0"
-            step="0.001"
+            step="any"
             value={kwhUSD}
             onChange={(e) => setKwhUSD(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
@@ -192,23 +193,23 @@ export default function MinerVsDcaTool({
           />
         </label>
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Frais pool (%) / Horizon (ans)</span>
+          <span className="font-semibold text-slate-700">Frais pool (%) / Horizon (mois)</span>
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
               min="0"
               step="0.1"
-              value={poolFeePct}
+              aria-label="Frais de pool de 0 à 10 %" max="10" value={poolFeePct}
               onChange={(e) => setPoolFeePct(e.target.value)}
               className="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
             />
             <input
               type="number"
-              min="0.5"
-              max="10"
-              step="0.5"
-              value={horizonYears}
-              onChange={(e) => setHorizonYears(e.target.value)}
+              min="1"
+              max="120"
+              step="1"
+              aria-label="Durée en mois de 1 à 120" value={horizonMonths}
+              onChange={(e) => setHorizonMonths(e.target.value)}
               className="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
             />
           </div>
@@ -219,11 +220,11 @@ export default function MinerVsDcaTool({
         <label className="inline-flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
           <input
             type="checkbox"
-            checked={includeHalving2028}
+            disabled={!height} checked={includeHalving2028 && !!height}
             onChange={(e) => setIncludeHalving2028(e.target.checked)}
             className="rounded border-slate-300"
           />
-          <span>Inclure le Halving 2028 (3,125 → 1,5625 BTC au bloc 1 050 000)</span>
+          <span>{!height && "Hauteur indisponible · option désactivée. "}Inclure le Halving 2028 (3,125 → 1,5625 BTC au bloc 1 050 000)</span>
         </label>
 
         <label className="inline-flex items-center gap-2 font-semibold text-slate-700">
@@ -243,7 +244,7 @@ export default function MinerVsDcaTool({
 
       {!ready ? (
         <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
-          Renseigne le cours BTC et la difficulté réseau (si le flux API live n&apos;a pas répondu) pour calculer la comparaison.
+          Remplissez tous les champs. Frais de 0 à 10 %, durée de 1 à 120 mois entiers, prix et tarif non négatifs, cours et difficulté ≥ 1, puissance et débit positifs.
         </div>
       ) : (
         result && (
@@ -263,7 +264,7 @@ export default function MinerVsDcaTool({
             <div className="grid md:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-slate-200 p-5 space-y-2">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Scénario 1 — Miner ({horizonYears} ans)
+                  Scénario 1 — Miner ({horizonMonths} mois)
                 </div>
                 <div className="text-2xl font-mono font-extrabold text-slate-900">
                   {result.minedBtc.toFixed(6)} BTC
@@ -286,6 +287,7 @@ export default function MinerVsDcaTool({
                 </div>
                 <div className="text-2xl font-mono font-extrabold">
                   {result.dcaBtcBought.toFixed(6)} BTC
+                  <div className="text-sm">À cours initial constant, même budget : {(result.totalMiningSpendUSD / numStart).toFixed(6)} BTC</div>
                 </div>
                 <div className="text-xs text-slate-300 space-y-1">
                   <div>Valeur fin de période : ${Math.round(result.dcaFinalValueUSD).toLocaleString('fr-FR')}</div>
@@ -312,7 +314,7 @@ export default function MinerVsDcaTool({
 
             <div className="flex flex-wrap gap-3 pt-1 text-xs">
               <a
-                href={AFFILIATE_CONFIG.ledgerUrl}
+                href={RESOURCES.ledgerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-700 transition"
@@ -320,23 +322,14 @@ export default function MinerVsDcaTool({
                 Sécuriser ses BTC (Ledger)
               </a>
               <a
-                href={AFFILIATE_CONFIG.trezorUrl}
+                href={RESOURCES.trezorUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-800 font-bold hover:bg-slate-50 transition"
               >
                 Sécuriser ses BTC (Trezor)
               </a>
-              {AFFILIATE_CONFIG.exchangeDcaUrl && (
-                <a
-                  href={AFFILIATE_CONFIG.exchangeDcaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition"
-                >
-                  Plateforme DCA recommandée
-                </a>
-              )}
+
             </div>
           </div>
         )

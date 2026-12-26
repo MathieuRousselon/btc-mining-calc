@@ -1,0 +1,30 @@
+[
+  {
+    "id": "btc-bitcoin",
+    "algorithm": "SHA256",
+    "mode": "solo",
+    "host": "pool.example.invalid",
+    "port": 3333,
+    "approved": false,
+    "payoutTested": false,
+    "fee": 0,
+    "terms": "",
+    "payout": "coinbase",
+    "noWorkerLogs": false,
+    "noCustody": false
+  },
+  {
+    "id": "btc-bitcoin",
+    "algorithm": "SHA256",
+    "mode": "pplns",
+    "host": "pool.example.invalid",
+    "port": 3334,
+    "approved": false,
+    "payoutTested": false,
+    "fee": 0,
+    "terms": "",
+    "payout": "coinbase",
+    "noWorkerLogs": false,
+    "noCustody": false
+  }
+]

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { POOL_DIRECTORY } from '@/data/poolDirectory';
 import { HOSTING_LISTINGS } from '@/data/hostingProviders';
-import { getPoolAffiliateUrl } from '@/config/affiliates';
 
 export default function PoolComparator() {
   const [onlyStratumV2, setOnlyStratumV2] = useState(false);
@@ -12,9 +11,9 @@ export default function PoolComparator() {
   const [noMandatoryKyc, setNoMandatoryKyc] = useState(false);
 
   const filtered = POOL_DIRECTORY.filter((p) => {
-    if (onlyStratumV2 && p.stratumV2 === false) return false;
+    if (onlyStratumV2 && p.stratumV2 !== true) return false;
     if (onlyLightning && p.lightningPayouts !== true) return false;
-    if (onlySolo && !p.soloAvailable) return false;
+    if (onlySolo && p.soloAvailable !== true) return false;
     if (noMandatoryKyc && p.kycPolicy !== 'optional_or_none') return false;
     return true;
   });
@@ -22,7 +21,7 @@ export default function PoolComparator() {
   const renderBool = (val: boolean | 'partial' | 'unknown') => {
     if (val === true) return <span className="text-emerald-700 font-bold">Oui</span>;
     if (val === 'partial') return <span className="text-amber-700 font-semibold">Partiel</span>;
-    if (val === 'unknown') return <span className="text-slate-500">À vérifier</span>;
+    if (val === 'unknown') return <span className="text-slate-500">Inconnu</span>;
     return <span className="text-slate-400">Non</span>;
   };
 
@@ -36,11 +35,11 @@ export default function PoolComparator() {
               Comparateur neutre de pools Bitcoin existantes
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Vérifie toujours les frais courants, seuils et règles KYC sur le site officiel de la pool avant de connecter tes ASICs.
+              Vérifiez toujours les frais courants, seuils et règles KYC sur le site officiel de la pool avant de connecter vos ASICs.
             </p>
           </div>
           <span className="text-xs font-mono bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
-            {filtered.length} / {POOL_DIRECTORY.length} pools affichées
+            {filtered.length} / {POOL_DIRECTORY.length} pools affichées · {POOL_DIRECTORY.length-filtered.length} exclues
           </span>
         </div>
 
@@ -107,6 +106,8 @@ export default function PoolComparator() {
                   <td className="py-3.5 pr-4">
                     <div className="font-bold text-slate-900">{pool.name}</div>
                     <div className="text-[11px] text-slate-500 mt-0.5">{pool.regionFocus}</div>
+                    <div>Solo : {renderBool(pool.soloAvailable)}</div>
+                    {pool.verifiedAt && <small>Source consultée le {pool.verifiedAt}</small>}
                     {pool.verifiedAt === null && (
                       <span className="inline-block mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-semibold">
                         Données à vérifier
@@ -132,7 +133,7 @@ export default function PoolComparator() {
                   </td>
                   <td className="py-3.5 text-right whitespace-nowrap">
                     <a
-                      href={getPoolAffiliateUrl(pool.id, pool.url)}
+                      href={pool.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700 transition"

@@ -1,4 +1,4 @@
-import { CoinConfig, CoinId } from '@/types/mining';
+import type { CoinConfig, CoinId } from '@/types/mining';
 
 export const COINS: Record<CoinId, CoinConfig> = {
   BTC: {
@@ -12,9 +12,9 @@ export const COINS: Record<CoinId, CoinConfig> = {
     calcMode: 'difficulty',
     difficultyFactor: 4294967296, // 2^32
     blockReward: 3.125,
-    defaultDifficulty: 145000000000000,
-    defaultNetworkHashrate: 750e18,
-    defaultPriceUSD: 95000,
+    defaultDifficulty: 0,
+    defaultNetworkHashrate: 0,
+    defaultPriceUSD: 0,
   },
   KAS: {
     id: 'KAS',

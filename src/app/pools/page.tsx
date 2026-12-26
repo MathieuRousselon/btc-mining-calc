@@ -1,3 +1,4 @@
+import Feedback from '@/components/Feedback';
 import MiningPools from '@/components/MiningPools';
 import Link from 'next/link';
 import { Metadata } from 'next';
@@ -45,6 +46,7 @@ export default function PoolsPage() {
         </div>
 
         <MiningPools />
+        <Feedback pool />
         <PoolComparator />
 
         {/* Mise au point technique Stratum */}

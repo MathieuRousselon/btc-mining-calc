@@ -1,3 +1,4 @@
+import Feedback from '@/components/Feedback';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
@@ -86,6 +87,7 @@ export default function RootLayout({
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        <Feedback />
       </body>
     </html>
   );

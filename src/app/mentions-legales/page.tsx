@@ -58,6 +58,7 @@ export default function MentionsLegalesPage() {
             4. Confidentialité et paiement direct
           </h2>
           <p>Le simulateur fonctionne sans compte. MiningCalc ne demande ni courriel, ni adresse de paiement, ni clé privée. Les simulations ne sont pas enregistrées dans une base de profils. Les liens partagés contiennent les paramètres de calcul en clair.</p>
+          <p>Les avis et demandes de pool sont facultatifs. Seuls le sujet, le message et les options que vous choisissez sont transmis au salon Discord privé de l’administrateur pour améliorer le service. Les messages restent sur Discord jusqu’à suppression. Pour demander un retrait, utilisez le contact indiqué ci-dessus en précisant la date et le sujet du message.</p>
           <p>Aucun suivi publicitaire ou outil de mesure des clics ne figure dans cette version. Les requêtes web peuvent néanmoins inclure une adresse IP et des paramètres dans les journaux techniques de l’hébergeur. Les sites externes appliquent leurs propres règles.</p>
           <p>Le site ne reçoit ni ne redistribue les récompenses. Une connexion de minage nécessite une adresse publique de destination. Les transactions inscrites sur une blockchain publique sont consultables par tous. Ne communiquez jamais de phrase de récupération.</p>
         </section>

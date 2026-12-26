@@ -4,7 +4,7 @@ import { SITE_CONFIG } from '@/config/brand';
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-slate-200/80 mt-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-xs text-slate-500">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-24 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-xs text-slate-500">
         <div className="space-y-1">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <span>{SITE_CONFIG.shortName} — Minage Proof-of-Work</span>

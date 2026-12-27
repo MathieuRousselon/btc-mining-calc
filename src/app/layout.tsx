@@ -1,3 +1,4 @@
+import Audience from '@/components/Audience';
 import Feedback from '@/components/Feedback';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
@@ -88,6 +89,7 @@ export default function RootLayout({
         <div className="flex-1">{children}</div>
         <Footer />
         <Feedback />
+        <Audience />
       </body>
     </html>
   );

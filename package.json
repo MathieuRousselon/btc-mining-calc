@@ -10,6 +10,7 @@
     "test": "node --test tests/feedback.test.mjs tests/mining.test.mjs pool-service/registry.test.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "d3-geo": "^3.1.2",
     "next": "16.5.0",
     "react": "19.3.1",

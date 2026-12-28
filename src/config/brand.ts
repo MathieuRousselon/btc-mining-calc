@@ -16,7 +16,7 @@ export const SITE_CONFIG = {
   shortName: process.env.NEXT_PUBLIC_BRAND_NAME || 'MiningCalc',
   url: rawSiteUrl.replace(/\/+$/, ''),
   contactEmail: publicContact,
-  tagline: 'Simulateur de rentabilité minage PoW, comparateur pools & outils Solo',
+  tagline: 'Simulateur de minage, carte mondiale et comparateur de matériel',
   description:
     'Calculateur de rentabilité du minage crypto (BTC & 9 algorithmes), simulateur Miner vs DCA, mode énergie France (Base / HP-HC / Tempo / Solaire) et loterie Solo Bitaxe.',
   locale: 'fr_FR',

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldData from 'world-atlas/countries-110m.json';
+import { useMoney } from './Preferences';
 import { AsicMiner, CountryData, NetworkData, SimulationOptions, TariffType } from '@/types/mining';
 import { calculateMiningProfitability } from '@/lib/calculator';
 
@@ -63,6 +64,7 @@ export default function WorldMap({
   tariffType,
   onSelectCountry,
 }: Props) {
+  const {amount}=useMoney();
   const [hoveredCountry, setHoveredCountry] = useState<{
     code: string;
     name: string;
@@ -112,11 +114,11 @@ export default function WorldMap({
             <span className="text-xs bg-slate-900 text-white px-3 py-1 rounded-lg shadow-xs flex items-center gap-1.5">
               <span className="font-mono text-amber-400 font-bold">{hoveredCountry.code}</span>
               <span>{hoveredCountry.name}</span>
-              <span className="text-slate-400">(${hoveredCountry.kwh}/kWh) :</span>
+              <span className="text-slate-400">({amount(hoveredCountry.kwh,4)}/kWh) :</span>
               <strong
                 className={hoveredCountry.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}
               >
-                {hoveredCountry.profit >= 0 ? '+' : ''}${hoveredCountry.profit.toFixed(2)}/mois
+                {hoveredCountry.profit >= 0 ? '+' : ''}{amount(hoveredCountry.profit)}/mois
               </strong>
             </span>
           )}

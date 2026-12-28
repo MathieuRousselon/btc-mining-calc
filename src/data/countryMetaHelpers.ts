@@ -92,7 +92,7 @@ export function getCountryEnrichment(countryCode: string): CountryEnrichment | n
   const faqItems: Array<{ question: string; answer: string }> = [
     {
       question: `Quel est le prix indicatif du kWh pour miner en ${target.name} ?`,
-      answer: `Le jeu de données indique environ $${target.residentialKwhUSD.toFixed(3)}/kWh en tarif résidentiel et $${target.industrialKwhUSD.toFixed(3)}/kWh en tarif industriel. Ces valeurs sont indicatives : vérifie toujours ta facture locale ou ton contrat hosting.`,
+      answer: 'Les tarifs résidentiels et industriels présentés en haut de cette fiche sont indicatifs. Saisissez le montant de votre facture par kWh dans le simulateur pour affiner le calcul.',
     },
     {
       question: `Comment se classe ${target.name} par rapport aux ${ALL_COUNTRIES.length} pays suivis ?`,

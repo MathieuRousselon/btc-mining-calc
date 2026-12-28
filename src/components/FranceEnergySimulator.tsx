@@ -1,5 +1,6 @@
 'use client';
 
+import {useMoney} from './Preferences';
 import { useState } from 'react';
 import {
   FRANCE_AUDIT_DATE,
@@ -11,6 +12,12 @@ import {
 } from '@/data/franceTariffs';
 
 export default function FranceEnergySimulator({ onApply }: { onApply?: (price: number, hours: number) => void }) {
+  const {rate,currency,unit,amount}=useMoney();
+  const scale=currency==='USD'&&rate?1/rate:1;
+  const symbol=rate?unit:'€';
+  const display=(v:string)=>v===''?'':Number((+v*scale).toFixed(8));
+  const euros=(v:string)=>v===''?'':String(+v/scale);
+  const cost=(v:number,digits:number)=>rate?amount(v/rate,digits):v.toLocaleString('fr-FR',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' €';
   const [mode, setMode] = useState<FranceTariffMode>('hphc');
   const [watts, setWatts] = useState('800');
   const [baseRate, setBaseRate] = useState(String(FRANCE_EDF_BASE_EUR_KWH));
@@ -94,10 +101,10 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
           Spécial France — EDF Tarif Bleu
         </span>
         <h2 className="text-xl font-extrabold text-slate-900">
-          Mode Énergie France : Base, HP/HC, Tempo &amp; Surplus solaire
+          Base, heures creuses, Tempo et surplus solaire
         </h2>
         <p className="text-xs text-slate-600">
-          Base (0,2001 €) et HC (0,1589 €) reprises du relevé du {FRANCE_AUDIT_DATE} —{' '}
+          Tarifs de base et heures creuses du {FRANCE_AUDIT_DATE} —{' '}
           <a
             href="https://particulier.edf.fr/fr/accueil/electricite-gaz/offres-electricite/tarif-bleu.html"
             target="_blank"
@@ -148,12 +155,12 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
 
         {mode === 'base' && (
           <label className="space-y-1">
-            <span className="font-semibold text-slate-700">Tarif Base (€/kWh TTC)</span>
+            <span className="font-semibold text-slate-700">Tarif Base ({symbol}/kWh TTC)</span>
             <input
               type="number"
-              step="0.0001"
-              value={baseRate}
-              onChange={(e) => setBaseRate(e.target.value)}
+              step="any"
+              value={display(baseRate)}
+              onChange={(e) => setBaseRate(euros(e.target.value))}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
             />
           </label>
@@ -162,12 +169,12 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
         {(mode === 'hphc' || mode === 'solar_hybrid') && (
           <>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700">Tarif HC (€/kWh TTC)</span>
+              <span className="font-semibold text-slate-700">Tarif HC ({symbol}/kWh TTC)</span>
               <input
                 type="number"
-                step="0.0001"
-                value={hcRate}
-                onChange={(e) => setHcRate(e.target.value)}
+                step="any"
+                value={display(hcRate)}
+                onChange={(e) => setHcRate(euros(e.target.value))}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
               />
             </label>
@@ -187,13 +194,13 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
 
         {(mode === 'hphc' || mode === 'solar_hybrid') && (
           <label className="space-y-1">
-            <span className="font-semibold text-slate-700">Tarif HP (€/kWh, à vérifier)</span>
+            <span className="font-semibold text-slate-700">Tarif HP ({symbol}/kWh, à vérifier)</span>
             <input
               type="number"
-              step="0.0001"
-              placeholder={baseRate}
-              value={hpRate}
-              onChange={(e) => setHpRate(e.target.value)}
+              step="any"
+              placeholder={String(display(baseRate))}
+              value={display(hpRate)}
+              onChange={(e) => setHpRate(euros(e.target.value))}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
             />
           </label>
@@ -224,14 +231,14 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
             ['Rouge HC (€)', tempoRedHc, setTempoRedHc],
             ['Rouge HP (€)', tempoRedHp, setTempoRedHp],
           ].map(([label, val, setter]) => (
-            <label key={label as string} className="space-y-1">
-              <span className="font-semibold text-slate-700">{label as string}</span>
+            <label key={(label as string).replace('€',symbol)} className="space-y-1">
+              <span className="font-semibold text-slate-700">{(label as string).replace('€',symbol)}</span>
               <input
                 type="number"
-                step="0.0001"
+                step="any"
                 placeholder="ex. facture"
-                value={val as string}
-                onChange={(e) => (setter as (v: string) => void)(e.target.value)}
+                value={display(val as string)}
+                onChange={(e) => (setter as (v: string) => void)(euros(e.target.value))}
                 className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-900"
               />
             </label>
@@ -273,7 +280,7 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
               Tarif moyen pondéré
             </div>
             <div className="font-mono text-xl font-extrabold text-slate-900 mt-1">
-              {weightedRateEurKwh.toFixed(4)} €/kWh
+              {cost(weightedRateEurKwh,4)}/kWh
               {onApply && <button type="button" className="block text-xs underline" disabled={!kw || !effectiveHoursPerDay}
                 onClick={() => onApply(weightedRateEurKwh, effectiveHoursPerDay)}>Appliquer ce tarif et ces horaires</button>}
             </div>
@@ -291,7 +298,7 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
               Facture estimée / mois (30,4375 j)
             </div>
             <div className="font-mono text-xl font-extrabold mt-1">
-              {(dailyCostEur * 30.4375).toFixed(2)} €
+              {cost(dailyCostEur * 30.4375,2)}
             </div>
           </div>
         </div>

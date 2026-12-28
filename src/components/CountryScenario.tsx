@@ -1,4 +1,5 @@
 'use client';
+import {Money} from '@/components/Preferences';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import machines from '@/data/asics.json';
@@ -25,8 +26,8 @@ export default function CountryScenario({country,network}:{country:CountryData;n
   const back = new URLSearchParams(params.toString());
   back.set('country',country.code); back.set('kwh',String(kwh)); back.set('coin',machine.coin);
   return <section className="p-5 bg-amber-50 rounded-xl">
-    <h2 className="font-bold">Votre scénario {industrial ? 'industriel' : 'résidentiel'} · {kwh} $/kWh {kwh !== (industrial ? country.industrialKwhUSD : country.residentialKwhUSD) && '(personnalisé)'}</h2>
-    <p>{qty} × {machine.name} · {hours.toFixed(2)} h/j · {fee} % · {r.monthlyProfitUSD.toFixed(2)} $/mois aux cours de cette fiche</p>
+    <h2 className="font-bold">Votre scénario {industrial ? 'industriel' : 'résidentiel'} · <Money usd={kwh} digits={4}/>/kWh {kwh !== (industrial ? country.industrialKwhUSD : country.residentialKwhUSD) && '(personnalisé)'}</h2>
+    <p>{qty} × {machine.name} · {hours.toFixed(2)} h/j · {fee} % · <Money usd={r.monthlyProfitUSD}/>/mois aux cours de cette fiche</p>
     <Link className="underline" href={'/?'+back.toString()+'#calcul'}>Reprendre cette simulation</Link>
   </section>;
 }

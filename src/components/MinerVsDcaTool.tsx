@@ -1,5 +1,6 @@
 'use client';
 
+import {useMoney} from './Preferences';
 import { useState } from 'react';
 import {
   classifyRoi,
@@ -33,6 +34,9 @@ export default function MinerVsDcaTool({
   initialHwCostUSD = '3000',
   initialHalving = true,
 }: Props) {
+  const {unit,factor,amount}=useMoney();
+  const display=(v:string)=>v===''?'':Number((+v*factor).toFixed(8));
+  const dollars=(v:string)=>v===''?'':String(+v/factor);
   const [hwCostUSD, setHwCostUSD] = useState(initialHwCostUSD);
   const [hashrateTH, setHashrateTH] = useState(initialHashrateTH);
   const [watts, setWatts] = useState(initialWatts);
@@ -50,7 +54,7 @@ export default function MinerVsDcaTool({
   const numWatts = Number(watts) || 0;
   const numKwh = Number(kwhUSD) || 0;
   const numFee = Number(poolFeePct) || 0;
-  const numHorizonDays = Math.max(30, Math.round(Math.min(120, Math.max(1, Number(horizonMonths) || 1)) * 365 / 12));
+  const numHorizonDays = Math.max(30, Math.round(Math.min(120, Math.max(1, Number(horizonMonths) || 1)) * 30.4375));
   const numDiffGrowth = Number(diffGrowthPct) || 0;
   const numStart = Number(btcStartUSD) || 0;
   const numEnd = Number(btcEndUSD) || numStart;
@@ -118,12 +122,12 @@ export default function MinerVsDcaTool({
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Prix machine ($ USD)</span>
+          <span className="font-semibold text-slate-700">Prix machine ({unit})</span>
           <input
             type="number"
             min="0"
-            value={hwCostUSD}
-            onChange={(e) => setHwCostUSD(e.target.value)}
+            value={display(hwCostUSD)}
+            onChange={(e) => setHwCostUSD(dollars(e.target.value))}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
           />
         </label>
@@ -149,35 +153,35 @@ export default function MinerVsDcaTool({
           />
         </label>
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Coût élec ($/kWh)</span>
+          <span className="font-semibold text-slate-700">Électricité ({unit}/kWh)</span>
           <input
             type="number"
             min="0"
             step="any"
-            value={kwhUSD}
-            onChange={(e) => setKwhUSD(e.target.value)}
+            value={display(kwhUSD)}
+            onChange={(e) => setKwhUSD(dollars(e.target.value))}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
           />
         </label>
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Cours BTC départ ($)</span>
+          <span className="font-semibold text-slate-700">Cours BTC départ ({unit})</span>
           <input
             type="number"
             min="1"
-            placeholder="Ex: cours live"
-            value={btcStartUSD}
-            onChange={(e) => setBtcStartUSD(e.target.value)}
+            placeholder="Ex: cours"
+            value={display(btcStartUSD)}
+            onChange={(e) => setBtcStartUSD(dollars(e.target.value))}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
           />
         </label>
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Cours BTC fin de période ($)</span>
+          <span className="font-semibold text-slate-700">Cours BTC fin de période ({unit})</span>
           <input
             type="number"
             min="1"
             placeholder="Ex: cours cible"
-            value={btcEndUSD}
-            onChange={(e) => setBtcEndUSD(e.target.value)}
+            value={display(btcEndUSD)}
+            onChange={(e) => setBtcEndUSD(dollars(e.target.value))}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
           />
         </label>
@@ -186,7 +190,7 @@ export default function MinerVsDcaTool({
           <input
             type="number"
             min="1"
-            placeholder="Auto si API live OK"
+            placeholder="Cours du relevé"
             value={difficultyStr}
             onChange={(e) => setDifficultyStr(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
@@ -270,12 +274,12 @@ export default function MinerVsDcaTool({
                   {result.minedBtc.toFixed(6)} BTC
                 </div>
                 <div className="text-xs text-slate-600 space-y-1">
-                  <div>Valeur fin de période : ${Math.round(result.miningFinalValueUSD).toLocaleString('fr-FR')}</div>
-                  <div>Coût total (machine + élec) : ${Math.round(result.totalMiningSpendUSD).toLocaleString('fr-FR')}</div>
+                  <div>Valeur fin de période : {amount(result.miningFinalValueUSD)}</div>
+                  <div>Coût total (machine + électricité) : {amount(result.totalMiningSpendUSD)}</div>
                   <div>
                     Prix de revient / BTC :{' '}
                     {result.miningEffectiveCostPerBtcUSD
-                      ? `$${Math.round(result.miningEffectiveCostPerBtcUSD).toLocaleString('fr-FR')}`
+                      ? amount(result.miningEffectiveCostPerBtcUSD)
                       : '—'}
                   </div>
                 </div>
@@ -290,9 +294,9 @@ export default function MinerVsDcaTool({
                   <div className="text-sm">À cours initial constant, même budget : {(result.totalMiningSpendUSD / numStart).toFixed(6)} BTC</div>
                 </div>
                 <div className="text-xs text-slate-300 space-y-1">
-                  <div>Valeur fin de période : ${Math.round(result.dcaFinalValueUSD).toLocaleString('fr-FR')}</div>
+                  <div>Valeur fin de période : {amount(result.dcaFinalValueUSD)}</div>
                   <div>
-                    Même budget investi : ${Math.round(result.totalMiningSpendUSD).toLocaleString('fr-FR')} (sans bruit ni panne)
+                    Même budget investi : {amount(result.totalMiningSpendUSD)} (sans bruit ni panne)
                   </div>
                   <div className="font-bold text-amber-300 pt-1">
                     Verdict :{' '}

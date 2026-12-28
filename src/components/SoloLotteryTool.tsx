@@ -1,5 +1,6 @@
 'use client';
 
+import {useMoney} from './Preferences';
 import { useState } from 'react';
 import { calculateSoloLottery } from '@/lib/miningMath';
 
@@ -22,6 +23,9 @@ export default function SoloLotteryTool({
   initialNetworkHashrateEH,
   initialBlockRewardBTC,
 }: Props) {
+  const {unit,factor,amount}=useMoney();
+  const display=(v:string)=>v===''?'':Number((+v*factor).toFixed(8));
+  const dollars=(v:string)=>v===''?'':String(+v/factor);
   const [watts,setWatts] = useState('17');
   const [price,setPrice] = useState('0.214');
   const [hashrateTH, setHashrateTH] = useState('1.2');
@@ -83,12 +87,12 @@ export default function SoloLotteryTool({
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">
             Difficulté réseau{' '}
-            {initialNetworkHashrateEH ? `(~${initialNetworkHashrateEH} EH/s live)` : ''}
+            {initialNetworkHashrateEH ? `(~${initialNetworkHashrateEH} EH/s)` : ''}
           </span>
           <input
             type="number"
             min="1"
-            placeholder="Auto si flux live dispo"
+            placeholder="Relevé réseau"
             value={difficultyStr}
             onChange={(e) => setDifficultyStr(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
@@ -104,8 +108,8 @@ export default function SoloLotteryTool({
         <div className="space-y-4">
           <div className="text-sm space-y-2">
             <label>Puissance (W) <input className="border p-1" type="number" min="0" value={watts} onChange={e=>setWatts(e.target.value)} /></label>
-            <label> Tarif ($/kWh) <input className="border p-1" type="number" min="0" step="any" value={price} onChange={e=>setPrice(e.target.value)} /></label>
-            {watts && price && +watts>0 && +price>=0 && <p>Mois sans bloc · {(+watts*24*30.4375*+price/1000).toFixed(2)} $ de courant.
+            <label> Tarif ({unit}/kWh) <input className="border p-1" type="number" min="0" step="any" value={display(price)} onChange={e=>setPrice(dollars(e.target.value))} /></label>
+            {watts && price && +watts>0 && +price>=0 && <p>Mois sans bloc · {amount(+watts*24*30.4375*+price/1000)} de courant.
             Probabilité mensuelle de trouver un bloc · {formatPct(result.prob1Month)}. Frais de transaction variables, exclus des estimations.</p>}
           </div>
           <div className="rounded-2xl bg-slate-900 text-white p-6 grid sm:grid-cols-2 gap-4">
@@ -127,7 +131,7 @@ export default function SoloLotteryTool({
               <div className="font-mono text-2xl font-extrabold mt-1">
                 {result.meanYearsToBlock !== null
                   ? result.meanYearsToBlock >= 10
-                    ? `${Math.round(result.meanYearsToBlock).toLocaleString('fr-FR')} ans`
+                    ? `{amount(result.meanYearsToBlock)} ans`
                     : `${result.meanYearsToBlock.toFixed(1)} ans`
                   : '—'}
               </div>
@@ -148,17 +152,7 @@ export default function SoloLotteryTool({
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-3 text-xs pt-1">
-            <a
-              href="https://solo.ckpool.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-700 transition"
-            >
-              Découvrir solo.ckpool.org
-            </a>
 
-          </div>
         </div>
       )}
     </section>

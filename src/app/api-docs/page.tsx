@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/api-docs' },
   title: 'Documentation API REST (/api/v1/rates)',
   description:
-    'Endpoint public en lecture seule exposant les données réseau Bitcoin en direct et les références tarifaires France utilisées par le simulateur.',
+    'API publique en lecture seule présentant les derniers relevés du réseau Bitcoin et les références tarifaires France utilisées par le simulateur.',
 };
 
 export default function ApiDocsPage() {
@@ -22,7 +22,7 @@ export default function ApiDocsPage() {
             GET /api/v1/rates
           </h1>
           <p className="text-xs text-slate-600">
-            Renvoie les métriques réseau live (avec cache serveur 2 min et indicateur <code className="font-mono">isLive</code> explicite — jamais de valeur périmée cachée) ainsi que les références tarifaires France.
+            Renvoie les mesures du réseau Bitcoin (cache de deux minutes et indicateur <code className="font-mono">isLive</code>) ainsi que les références tarifaires France.
           </p>
         </header>
 
@@ -36,7 +36,7 @@ export default function ApiDocsPage() {
         <section className="space-y-2 text-xs">
           <h2 className="text-sm font-extrabold text-slate-900">Paramètre optionnel</h2>
           <p className="text-slate-700">
-            Ajoute <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">?country=fr</code> pour inclure le tarif enregistré dans <code className="font-mono">countries.json</code> pour un code pays ISO-2.
+            Ajoutez <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">?country=fr</code> pour inclure le tarif enregistré dans <code className="font-mono">countries.json</code> pour un code pays ISO-2.
           </p>
           <pre className="rounded-xl bg-slate-950 text-amber-200 p-4 overflow-x-auto font-mono">
             {`curl -s "${endpoint}?country=fr"`}
@@ -44,18 +44,18 @@ export default function ApiDocsPage() {
         </section>
 
         <section className="space-y-2 text-xs">
-          <h2 className="text-sm font-extrabold text-slate-900">Structure JSON</h2>
+          <h2 className="text-sm font-extrabold text-slate-900">Exemple de réponse en mode dégradé</h2>
           <pre className="rounded-xl bg-slate-950 text-slate-200 p-4 overflow-x-auto font-mono">
 {`{
   "apiVersion": "v1",
   "market": {
-    "isLive": true,
-    "status": "live",
-    "btcPriceUSD": 0,
-    "btcPriceEUR": 0,
-    "difficulty": 0,
+    "isLive": false,
+    "status": "degraded",
+    "btcPriceUSD": null,
+    "btcPriceEUR": null,
+    "difficulty": null,
     "blockRewardBTC": 3.125,
-    "difficultyChangePercent": 0,
+    "difficultyChangePercent": null,
     "updatedAt": "ISO-8601",
     "source": "mempool.space",
     "warnings": []

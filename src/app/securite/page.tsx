@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Metadata } from 'next';
 import SecurityChecklist from '@/components/SecurityChecklist';
 import { RESOURCES } from '@/config/resources';
@@ -51,14 +50,7 @@ export default function SecurityAndCryptoPage() {
                   <strong>Stratum V1</strong> envoie les identifiants de worker en JSON non chiffré sur TCP : un attaquant sur le réseau local ou chez le FAI peut altérer les paquets pour détourner silencieusement une partie de votre hashrate. <strong>Stratum V2</strong> introduit un chiffrement authentifié (protocole Noise AEAD).
                 </p>
               </div>
-              <div className="pt-2">
-                <Link
-                  href="/pools"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900"
-                >
-                  Comparer les pools et les protocoles →
-                </Link>
-              </div>
+
             </div>
 
             <div className="p-5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE_CONFIG } from '@/config/brand';
 import { useRef, useState, type FormEvent } from 'react';
 
 const request = 'Demande de pool';
@@ -45,10 +46,10 @@ export default function Feedback({ pool = false }: { pool?: boolean }) {
         if (!busy && sent) {setSent(false);setTopic(initial);}
         dialog.current?.showModal();
       }}>{pool ? 'Demander une pool' : 'Proposer une fonctionnalité'}</button>
-    <dialog ref={dialog} aria-label="Contacter MiningCalc"
+    <dialog ref={dialog} aria-label={'Contacter '+SITE_CONFIG.name}
       className="m-auto w-[min(94vw,28rem)] max-h-[90dvh] rounded-2xl bg-white text-slate-900 p-5 backdrop:bg-slate-950/60">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl font-bold">{sent ? 'Message reçu' : 'Contacter MiningCalc'}</h2>
+        <h2 className="text-xl font-bold">{sent ? 'Message reçu' : 'Contacter '+SITE_CONFIG.name}</h2>
         <button type="button" onClick={()=>dialog.current?.close()} className="text-sm underline">Fermer</button>
       </div>
       {sent ? <p role="status">Merci ! Votre message a été transmis au salon privé de l’administrateur.</p> :

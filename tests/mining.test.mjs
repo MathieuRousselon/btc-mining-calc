@@ -90,3 +90,21 @@ test('frozen URL preserves every DCA input',async()=>{
     reward:'3.125',halving:'1',watts:'3500',hashrate:'200',hw:'3000',kwh:'0.17'};
   assert.deepEqual(Object.fromEntries(new URL(buildShareableSimUrl('/outils',scenario),'https://localhost').searchParams),scenario);
 });
+
+test('Catalogue · prix datés, sources et budgets des configurations', async () => {
+  const {readFile}=await import('node:fs/promises');
+  const models=JSON.parse(await readFile(new URL('../src/data/asics.json',import.meta.url),'utf8'));
+  assert.equal(new Set(models.map(m=>m.id)).size,models.length);
+  for (const m of models) {
+    assert.ok(Number.isFinite(m.priceUSD)&&m.priceUSD>0,m.id);
+    assert.ok(m.priceSource&&m.priceKind,m.id);
+    assert.equal(new URL(m.affiliateUrl).protocol,'https:');
+    assert.equal(new Date(m.priceDate).toISOString().slice(0,10),m.priceDate);
+  }
+  const rigs=models.filter(m=>m.id.startsWith('rig-6x-rtx4070'));
+  assert.equal(rigs.length,2);
+  for (const m of rigs) {
+    assert.equal(m.priceUSD,Math.round(4500*1.0695*100)/100);
+    assert.equal(m.priceKind,'Budget estimé');
+  }
+});

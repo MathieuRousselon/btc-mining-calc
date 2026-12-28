@@ -156,3 +156,6 @@ output.net{border-radius:14px;font-size:clamp(17px,2vw,24px);font-weight:600}
 .dark .text-slate-200{color:#dee7f5}
 main pre{max-width:100%}
 @media(max-width:680px){.ranking svg{display:none}.catalog .panel{padding:18px}}
+.catalog .below dd{max-width:100%;text-align:right}
+.catalog .below dd a{font-size:12px;color:var(--muted)}
+.catalog .panel .action{margin-top:auto}

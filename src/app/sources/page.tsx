@@ -11,9 +11,10 @@ export default function Sources() {
     <p>Inventaire du 26 décembre 2026 · {countries.length} pays. Les dates de relevé et les sources individuelles
       ne sont pas systématiquement documentées. Les références suivantes permettent de vérifier les estimations.</p>
     {ENERGY_SOURCE_REFERENCES.map(s => <p key={s.scope}><a className="underline" href={s.url}>{s.label}</a> — {s.note}</p>)}
-    <p>Matériel · <a className="underline" href="https://www.asicminervalue.com/">ASIC Miner Value</a> et
-      <a className="underline" href="https://www.solosatoshi.com/product/nerdqaxe-plus-plus/"> Solo Satoshi</a>.
-      Prix indicatifs hors livraison. Les budgets sans offre confirmée sont des hypothèses modifiables.</p>
+    <h2 id="budgets">Prix et budgets du matériel</h2>
+    <p>Chaque fiche du <a href="/materiel" className="underline">catalogue</a> indique la source et la date du relevé. Les frais séparés ne sont pas inclus. Les prix de départ dépendent des options. Modifiez le budget du simulateur selon votre devis.</p>
+    <p>Les configurations assemblées sont des estimations. MoneroMachines chiffre une configuration Ryzen 9 7950X comparable. Pour les deux simulations RTX 4070, le guide Boby Mining estime le montage complet à 4 500 euros. Conversion initiale en dollars selon les <a className="underline" href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261224.pdf">taux BCE du 24 décembre 2026</a> (1,0695 dollar par euro). La conversion d’affichage peut ensuite évoluer.</p>
+    <p id="photo">Photographie <a className="underline" href="https://commons.wikimedia.org/wiki/File:2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_(2).jpg">2023 Gigabyte GeForce RTX 4070 Aero OC 12GB (2)</a> de Jacek Halicki, Wikimedia Commons, sous licence <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Original conservé, affichage redimensionné et optimisé.</p>
     {poolsEnabled&&<p>Conditions consultées le 26 décembre 2026 · <a className="underline" href="https://academy.braiins.com/braiins-pool/connection-security">Braiins Stratum V2</a>, <a className="underline" href="https://braiins.com/pool">Lightning</a>, <a className="underline" href="https://solo.ckpool.org/">CKPool Solo</a> et <a className="underline" href="https://support.viabtc.com/hc/en-us/articles/16155896619151-Announcement-on-the-Discontinuation-of-SOLO-Payment-Method-for-All-Coins">fin du solo ViaBTC</a>. Les champs inconnus sont exclus des filtres positifs.</p>}
     <div className="scroll" tabIndex={0}><table className="w-full text-left text-sm"><caption>Tarifs indicatifs par kWh</caption>
       <thead><tr><th>Pays</th><th>Résidentiel</th><th>Industriel</th><th>Contexte disponible</th></tr></thead>

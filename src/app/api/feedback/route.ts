@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../../../config/brand.ts';
 const topics = ['Avis', 'Suggestion', 'Bug', 'Erreur de calcul', 'Demande de pool'];
 const modes = ['Solo', 'Partagée'];
 const recent: number[] = [];
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
   if (recent.length >= 8) return status(429);
   recent.push(now);
   const content = [
-    '**MiningCalc · ' + body.topic + '**',
+    '**' + SITE_CONFIG.name + ' · ' + body.topic + '**',
     pool ? 'Crypto : ' + coin + ' · Mode : ' + body.mode : '',
     pool ? 'Matériel : ' + hardware + ' · ' + power + ' ' + body.unit : '',
     body.topic === 'Avis' && body.rating ? 'Note : ' + body.rating + '/5' : '',

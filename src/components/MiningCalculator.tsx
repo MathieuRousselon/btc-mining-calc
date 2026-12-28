@@ -256,6 +256,9 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     <div className="pair price">{field('Budget par machine',customHardwarePrice,setCustomHardwarePrice,unit,1e9,0,factor)}
       {field('Quantité',quantity,setQuantity,'',50,1,1,'1')}</div>
     {selectedCountry.legalStatus!=='legal' && <p className="caution">Restrictions signalées. Vérifiez la réglementation locale.</p>}
+    {selectedAsic.id.startsWith('rig-')||selectedAsic.id==='ryzen-9-7950x'
+      ? <small>Budget indicatif pour une configuration comparable. <Link className="underline" href="/sources#budgets">Méthode</Link></small>
+      : null}
     {advanced}
   </section>;
   const params=simulation(selectedCountryCode,customKwhPrice);

@@ -1,3 +1,15 @@
+## Identité et domaine public
+
+Les valeurs par défaut de `src/config/brand.ts` sont MiningCalc et https://btc-mining-calc.vercel.app.
+La branche `refonte-v2` sert aux prévisualisations. Seule la branche `main` doit alimenter la production.
+
+Pour changer de nom, réglez `NEXT_PUBLIC_BRAND_NAME` dans les variables du projet Vercel.
+Pour changer de domaine, ajoutez et vérifiez le domaine dans Vercel, puis réglez `NEXT_PUBLIC_SITE_URL`
+sur son origine HTTPS sans chemin. Conservez l’adresse de production pour les URL canoniques des prévisualisations.
+Testez en Preview et redéployez après tout changement de variable. Après validation, appliquez les valeurs
+en Production, vérifiez les redirections de l’ancien domaine et soumettez le nouveau sitemap à Search Console.
+Ces variables sont publiques. Le webhook Discord doit rester dans `WAITLIST_WEBHOOK_URL` côté serveur.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

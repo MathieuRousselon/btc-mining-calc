@@ -1,3 +1,5 @@
+'use client';
+import {useMoney} from './Preferences';
 import { LiveMarketSnapshot } from '@/lib/liveMarket';
 
 interface Props {
@@ -5,7 +7,10 @@ interface Props {
 }
 
 export default function OutdatedDataBanner({ market }: Props) {
-  const formattedDate = new Date(market.updatedAt).toLocaleString('fr-FR', {
+  const {network,now,offline}=useMoney();
+  const recent=network?!offline&&network.liveStatus.BTC&&now-network.quoteTimes.BTC!<300000:
+    market.isLive&&!offline&&now-Date.parse(market.updatedAt)<300000;
+  const formattedDate = new Date(network?.quoteTimes.BTC??market.updatedAt).toLocaleString('fr-FR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -14,36 +19,8 @@ export default function OutdatedDataBanner({ market }: Props) {
     timeZone: 'Europe/Paris',
   });
 
-  if (market.isLive) {
-    return (
-      <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-1 text-[11px] font-semibold text-emerald-200">
-        <span className="w-2 h-2 rounded-full bg-emerald-400" />
-        <span>
-          Données live ({market.source}) — MAJ {formattedDate} (Europe/Paris)
-        </span>
-        {market.btcPriceEUR !== null && (
-          <span className="font-mono text-white">
-            BTC {Math.round(market.btcPriceEUR).toLocaleString('fr-FR')} €
-          </span>
-        )}
-        {market.difficultyChangePercent !== null && (
-          <span className="font-mono">
-            Ajust. {market.difficultyChangePercent >= 0 ? '+' : ''}
-            {market.difficultyChangePercent.toFixed(2)} %
-          </span>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-xl bg-rose-500/20 border border-rose-400/40 px-4 py-2.5 text-xs text-rose-100 space-y-1">
-      <div className="font-bold">
-        {market.btcPriceUSD ? 'Cours en cache ou réseau incomplet' : 'Cours indisponible'}
-      </div>
-      <p className="text-rose-200/90">
-        {market.warnings.join(' ')} {market.btcPriceUSD ? 'Cours du' : 'Dernier essai le'} {formattedDate}. Saisis les paramètres manuellement ci-dessous ou réessaie dans quelques minutes.
-      </p>
-    </div>
-  );
+  return <p className="text-sm" role="status">
+    {network?.btcSource??market.source} · {recent?'Relevé réseau':network||market.btcPriceUSD?'Cours en cache ou réseau incomplet':'Cours indisponible'} · {formattedDate} (Paris)
+    {!recent&&<> · {!network&&market.warnings.join(' ')} Vérifiez les valeurs avant de simuler.</>}
+  </p>;
 }

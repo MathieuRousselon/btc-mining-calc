@@ -26,7 +26,7 @@ export const COINS: Record<CoinId, CoinConfig> = {
     unitMultiplier: 1e12,
     calcMode: 'difficulty',
     difficultyFactor: 2,
-    blockReward: 1.8354048, // Récompense exacte au 5 déc. 2026
+    blockReward: 1.8354048, // Repli du 29 décembre 2026
     defaultDifficulty: 14127500000000000,
     defaultNetworkHashrate: 282.55e15,
     defaultPriceUSD: 0.025,
@@ -85,7 +85,7 @@ export const COINS: Record<CoinId, CoinConfig> = {
     hashrateUnit: 'kSol/s',
     unitMultiplier: 1e3,
     calcMode: 'difficulty',
-    difficultyFactor: 24576, // 2^13 * 3 (constante officielle Zcash Core GetNetworkHashPS)
+    difficultyFactor: 24576, // Conversion de la difficulté publiée par 2Miners en Sol par bloc
     blockReward: 1.25, // 1.5625 ZEC - 20% Dev Fund/Lockbox
     defaultDifficulty: 113740000,
     defaultNetworkHashrate: 37.18e9,
@@ -101,7 +101,7 @@ export const COINS: Record<CoinId, CoinConfig> = {
     unitMultiplier: 1e9,
     calcMode: 'difficulty',
     difficultyFactor: 1,
-    blockReward: 2.048,
+    blockReward: 1.6384,
     defaultDifficulty: 2370000000000000,
     defaultNetworkHashrate: 175.54e12,
     defaultPriceUSD: 24,
@@ -116,7 +116,7 @@ export const COINS: Record<CoinId, CoinConfig> = {
     unitMultiplier: 1e6,
     calcMode: 'difficulty',
     difficultyFactor: 4294967296, // 2^32
-    blockReward: 2500,
+    blockReward: 1250,
     defaultDifficulty: 5770,
     defaultNetworkHashrate: 412.96e9,
     defaultPriceUSD: 0.018,
@@ -131,7 +131,7 @@ export const COINS: Record<CoinId, CoinConfig> = {
     unitMultiplier: 1e6,
     calcMode: 'difficulty',
     difficultyFactor: 1,
-    blockReward: 12,
+    blockReward: 3,
     defaultDifficulty: 74450000000000,
     defaultNetworkHashrate: 620.4e9,
     defaultPriceUSD: 1.15,

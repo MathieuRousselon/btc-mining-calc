@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE_CONFIG } from '@/config/brand';
 import { useRef, useState, type FormEvent } from 'react';
 
 const request = 'Demande de pool';
@@ -40,15 +41,15 @@ export default function Feedback({ pool = false }: { pool?: boolean }) {
   return <>
     <button type="button" className={pool
       ? 'rounded-xl px-4 py-2.5 bg-amber-400 font-bold text-slate-950 text-sm'
-      : 'fixed bottom-4 right-4 z-30 rounded-full bg-slate-900 text-white shadow-lg px-4 py-3 text-sm font-bold border border-slate-600'}
+      : 'suggest'}
       onClick={()=>{
         if (!busy && sent) {setSent(false);setTopic(initial);}
         dialog.current?.showModal();
-      }}>{pool ? 'Demander une pool' : 'Donner mon avis'}</button>
-    <dialog ref={dialog} aria-label="Contacter MiningCalc"
+      }}>{pool ? 'Demander une pool' : 'Proposer une fonctionnalité'}</button>
+    <dialog ref={dialog} aria-label={'Contacter '+SITE_CONFIG.name}
       className="m-auto w-[min(94vw,28rem)] max-h-[90dvh] rounded-2xl bg-white text-slate-900 p-5 backdrop:bg-slate-950/60">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl font-bold">{sent ? 'Message reçu' : 'Contacter MiningCalc'}</h2>
+        <h2 className="text-xl font-bold">{sent ? 'Message reçu' : 'Contacter '+SITE_CONFIG.name}</h2>
         <button type="button" onClick={()=>dialog.current?.close()} className="text-sm underline">Fermer</button>
       </div>
       {sent ? <p role="status">Merci ! Votre message a été transmis au salon privé de l’administrateur.</p> :
@@ -63,9 +64,16 @@ export default function Feedback({ pool = false }: { pool?: boolean }) {
             <input className={field} name="coin" placeholder="Ex. Bitcoin ou BTC" required maxLength={40} />
           </label>
           <label className="block">Mode de minage
-            <select className={field} name="mode"><option>Solo</option><option>Partagé</option><option>Les deux</option></select>
+            <select className={field} name="mode"><option>Solo</option><option>Partagée</option></select>
           </label>
-          <p className="font-normal text-xs">Cette demande exprime votre intérêt. Elle ne réserve aucune place et ne démarre pas de pool.</p>
+          <label className="block">Matériel utilisé
+            <input className={field} name="hardware" maxLength={70} placeholder="Bitaxe Gamma 601" required />
+          </label>
+          <div className="pair">
+            <label>Puissance de calcul<input className={field} type="number" step="any" min="0.000001" max="1000000000" required name="power" /></label>
+            <label>Unité<select className={field} name="unit" defaultValue="TH/s">{['H/s','kH/s','MH/s','GH/s','TH/s','PH/s','EH/s','kSol/s'].map(u=><option key={u}>{u}</option>)}</select></label>
+          </div>
+          <p className="font-normal text-xs">Cette demande sert uniquement à mesurer votre intérêt, sans engagement.</p>
         </>}
         {topic === 'Avis' && <label className="block">Note facultative
           <select name="rating" className={field}><option value="">Sans note</option>

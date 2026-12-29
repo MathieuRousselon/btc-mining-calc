@@ -24,7 +24,7 @@ export const FRANCE_TARIFF_PRESETS: FranceTariffPreset[] = [
   {
     id: 'base',
     name: 'Tarif Bleu — Base',
-    shortDesc: 'Prix unique 24h/24 (référence audit : 0,2001 €/kWh TTC).',
+    shortDesc: 'Prix unique 24h/24.',
     defaultPrimaryEurKwh: FRANCE_EDF_BASE_EUR_KWH,
     defaultOffPeakEurKwh: null,
     defaultPeakHoursPerDay: 24,
@@ -33,7 +33,7 @@ export const FRANCE_TARIFF_PRESETS: FranceTariffPreset[] = [
   {
     id: 'hphc',
     name: 'Heures Pleines / Heures Creuses',
-    shortDesc: 'Minage 24h/24 ou coupé pendant les HP (référence HC audit : 0,1589 €/kWh TTC).',
+    shortDesc: 'Minage 24h/24 ou coupé pendant les HP.',
     defaultPrimaryEurKwh: FRANCE_EDF_BASE_EUR_KWH,
     defaultOffPeakEurKwh: FRANCE_EDF_HC_EUR_KWH,
     defaultPeakHoursPerDay: 16,

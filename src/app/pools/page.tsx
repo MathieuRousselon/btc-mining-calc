@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { poolsEnabled } from '@/config/features';
 import Feedback from '@/components/Feedback';
 import MiningPools from '@/components/MiningPools';
 import Link from 'next/link';
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function PoolsPage() {
+  if (!poolsEnabled) redirect('/');
   return (
     <main className="py-10 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto space-y-8">

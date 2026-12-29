@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { SITE_CONFIG } from '@/config/brand';
 
-export const alt = 'MiningCalc · Simulateur de rentabilité du minage';
+export const alt = SITE_CONFIG.name + ' · Simulateur de rentabilité du minage';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

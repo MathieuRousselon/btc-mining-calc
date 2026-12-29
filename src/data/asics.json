@@ -8,7 +8,11 @@
     "powerWatts": 3645,
     "priceUSD": 3214,
     "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antmine-s21-xp-270th",
-    "noiseDb": 75
+    "noiseDb": 75,
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "antminer-s21",
@@ -19,7 +23,11 @@
     "powerWatts": 3500,
     "priceUSD": 1098,
     "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s21-200th",
-    "noiseDb": 75
+    "noiseDb": 75,
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "bitaxe-gamma",
@@ -29,8 +37,12 @@
     "hashrate": 1.2,
     "powerWatts": 17,
     "priceUSD": 81,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitaxe/gamma-601",
-    "noiseDb": 35
+    "affiliateUrl": "https://www.asicminervalue.com/buy/bitaxe",
+    "noiseDb": 35,
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "nerdqaxe-pp",
@@ -40,8 +52,12 @@
     "hashrate": 4.8,
     "powerWatts": 69.5,
     "noiseDb": 35,
-    "priceUSD": 350,
-    "affiliateUrl": "https://www.solosatoshi.com/product/nerdqaxe-plus-plus/"
+    "priceUSD": 165.64,
+    "affiliateUrl": "https://www.solosatoshi.com/product/nerdqaxe-plus-plus/",
+    "priceSource": "Solo Satoshi",
+    "priceDate": "2026-12-28",
+    "priceKind": "À partir de",
+    "priceNote": "Révision 7, selon les options."
   },
   {
     "id": "whatsminer-m70",
@@ -51,8 +67,12 @@
     "hashrate": 214,
     "powerWatts": 3140,
     "noiseDb": 75,
-    "priceUSD": 2700,
-    "affiliateUrl": "https://www.whatsminer.com"
+    "priceUSD": 2246,
+    "affiliateUrl": "https://asicminersdirect.com/product/microbt-whatsminer-m70-214th/",
+    "priceSource": "ASIC Miners Direct",
+    "priceDate": "2026-12-29",
+    "priceKind": "Prix relevé",
+    "priceNote": "Prix promotionnel du modèle 214 TH/s."
   },
   {
     "id": "whatsminer-m60",
@@ -62,8 +82,12 @@
     "hashrate": 172,
     "powerWatts": 3422,
     "noiseDb": 75,
-    "priceUSD": 1400,
-    "affiliateUrl": "https://www.whatsminer.com"
+    "priceUSD": 1080,
+    "affiliateUrl": "https://shop.atomminers.com/shop/asic/whatsminer-m60/",
+    "priceSource": "Atom Miners",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Modèle de 172 TH/s."
   },
   {
     "id": "avalon-nano-3s",
@@ -74,7 +98,11 @@
     "powerWatts": 140,
     "noiseDb": 40,
     "priceUSD": 230,
-    "affiliateUrl": "https://www.canaan.io"
+    "affiliateUrl": "https://www.asicminervalue.com/miners/canaan/avalon-nano-3S",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "avalon-a16",
@@ -85,7 +113,11 @@
     "powerWatts": 3900,
     "noiseDb": 75,
     "priceUSD": 4230,
-    "affiliateUrl": "https://www.canaan.io"
+    "affiliateUrl": "https://www.asicminervalue.com/miners/compare/canaan--a16-282t%2Ccanaan--avalon-nano-3S",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "antminer-s21-plus",
@@ -95,8 +127,12 @@
     "hashrate": 216,
     "powerWatts": 3564,
     "noiseDb": 75,
-    "priceUSD": 2100,
-    "affiliateUrl": "https://www.bitmain.com"
+    "priceUSD": 1419,
+    "affiliateUrl": "https://www.asicminervalue.com/buy/bitmain/antminer-s21-plus-216th",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Modèle de 216 TH/s, hors livraison."
   },
   {
     "id": "antminer-s23",
@@ -107,7 +143,11 @@
     "powerWatts": 3498,
     "noiseDb": 75,
     "priceUSD": 8268,
-    "affiliateUrl": "https://www.bitmain.com"
+    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-s23-318th",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-26",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "antminer-ks5-pro",
@@ -116,8 +156,12 @@
     "manufacturer": "Bitmain",
     "hashrate": 21,
     "powerWatts": 3150,
-    "priceUSD": 3800,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-ks5-pro-21th"
+    "priceUSD": 1699,
+    "affiliateUrl": "https://app.oneminers.com/catalog/antminer-ks5pro?variant=M-ANTMINER-KS5PRO-21TH-SPOT",
+    "priceSource": "OneMiners",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Modèle de 21 TH/s."
   },
   {
     "id": "iceriver-ks0-ultra",
@@ -126,8 +170,12 @@
     "manufacturer": "IceRiver",
     "hashrate": 0.4,
     "powerWatts": 100,
-    "priceUSD": 220,
-    "affiliateUrl": "https://www.amazon.fr/s?k=IceRiver+KS0+Ultra"
+    "priceUSD": 129,
+    "affiliateUrl": "https://www.iceriver.io/product/iceriver-ks0-ultra/",
+    "priceSource": "IceRiver",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": ""
   },
   {
     "id": "antminer-al1-pro",
@@ -136,8 +184,12 @@
     "manufacturer": "Bitmain",
     "hashrate": 16.6,
     "powerWatts": 3730,
-    "priceUSD": 4900,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-al1-pro-16-6th"
+    "priceUSD": 2999,
+    "affiliateUrl": "https://app.oneminers.com/catalog/antminer-al1pro?variant=M-ANTMINER-AL1PRO-16-6TH-SPOT",
+    "priceSource": "OneMiners",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Modèle de 16,6 TH/s."
   },
   {
     "id": "goldshell-al-box-3",
@@ -146,8 +198,12 @@
     "manufacturer": "Goldshell",
     "hashrate": 1.25,
     "powerWatts": 600,
-    "priceUSD": 1100,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/goldshell/al-box-iii"
+    "priceUSD": 894,
+    "affiliateUrl": "https://www.goldshell.com/product/goldshell-al-box-iii/",
+    "priceSource": "Goldshell",
+    "priceDate": "2026-12-28",
+    "priceKind": "À partir de",
+    "priceNote": "Le prix varie selon l’alimentation."
   },
   {
     "id": "antminer-l9",
@@ -156,18 +212,26 @@
     "manufacturer": "Bitmain",
     "hashrate": 16,
     "powerWatts": 3360,
-    "priceUSD": 5600,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-l9-16gh"
+    "priceUSD": 2600,
+    "affiliateUrl": "https://www.asicminervalue.com/buy/bitmain/antminer-l9-16gh",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Modèle de 16 GH/s, hors livraison."
   },
   {
     "id": "ryzen-9-7950x",
     "coin": "XMR",
-    "name": "Rig CPU Ryzen 9 7950X (22 kH/s)",
+    "name": "Rig CPU Ryzen 9 7950X (27 kH/s)",
     "manufacturer": "AMD Custom",
-    "hashrate": 22,
-    "powerWatts": 170,
-    "priceUSD": 850,
-    "affiliateUrl": "https://www.amazon.fr/s?k=AMD+Ryzen+9+7950X"
+    "hashrate": 27,
+    "powerWatts": 238,
+    "priceUSD": 1392,
+    "affiliateUrl": "https://moneromachines.com/builds",
+    "priceSource": "MoneroMachines",
+    "priceDate": "2026-12-28",
+    "priceKind": "Budget estimé",
+    "priceNote": "Configuration indicative MoneroMachines. Les composants et la consommation peuvent varier."
   },
   {
     "id": "antminer-z15-pro",
@@ -176,8 +240,12 @@
     "manufacturer": "Bitmain",
     "hashrate": 840,
     "powerWatts": 2780,
-    "priceUSD": 3200,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/bitmain/antminer-z15-pro"
+    "priceUSD": 4800,
+    "affiliateUrl": "https://www.asicminervalue.com/buy/bitmain/antminer-z15-pro",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Livraison incluse dans le relevé."
   },
   {
     "id": "jasminer-x16-q",
@@ -186,27 +254,39 @@
     "manufacturer": "Jasminer",
     "hashrate": 1.95,
     "powerWatts": 620,
-    "priceUSD": 1850,
-    "affiliateUrl": "https://www.asicminervalue.com/miners/jasminer/x16-q"
+    "priceUSD": 566,
+    "affiliateUrl": "https://www.asicminervalue.com/buy/jasminer/x16-q",
+    "priceSource": "ASIC Miner Value",
+    "priceDate": "2026-12-28",
+    "priceKind": "Prix relevé",
+    "priceNote": "Hors livraison."
   },
   {
     "id": "rig-6x-rtx4070-rvn",
     "coin": "RVN",
-    "name": "Rig 6x NVIDIA RTX 4070 (210 MH/s)",
+    "name": "6 × NVIDIA RTX 4070 (198,36 MH/s)",
     "manufacturer": "GPU Custom",
-    "hashrate": 210,
-    "powerWatts": 960,
-    "priceUSD": 3900,
-    "affiliateUrl": "https://www.amazon.fr/s?k=RTX+4070"
+    "hashrate": 198.36,
+    "powerWatts": 1014,
+    "priceUSD": 4812.75,
+    "affiliateUrl": "https://bobymining.com/guide-rig-minage",
+    "priceSource": "Boby Mining",
+    "priceDate": "2026-12-28",
+    "priceKind": "Budget estimé",
+    "priceNote": "Budget du montage complet. Débit et watts des six cartes seules, hors plateforme."
   },
   {
     "id": "rig-6x-rtx4070-erg",
     "coin": "ERG",
-    "name": "Rig 6x NVIDIA RTX 4070 (780 MH/s)",
+    "name": "6 × NVIDIA RTX 4070 (721,8 MH/s)",
     "manufacturer": "GPU Custom",
-    "hashrate": 780,
-    "powerWatts": 840,
-    "priceUSD": 3900,
-    "affiliateUrl": "https://www.amazon.fr/s?k=RTX+4070"
+    "hashrate": 721.8,
+    "powerWatts": 432,
+    "priceUSD": 4812.75,
+    "affiliateUrl": "https://bobymining.com/guide-rig-minage",
+    "priceSource": "Boby Mining",
+    "priceDate": "2026-12-28",
+    "priceKind": "Budget estimé",
+    "priceNote": "Budget du montage complet. Débit et watts des six cartes seules, hors plateforme."
   }
 ]

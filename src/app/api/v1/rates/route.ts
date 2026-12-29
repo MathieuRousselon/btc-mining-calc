@@ -8,13 +8,13 @@ import {
   FRANCE_EDF_HC_EUR_KWH,
 } from '@/data/franceTariffs';
 
-export const revalidate = 120;
+export const revalidate = 60;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
-  'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
+  'Cache-Control': 'public, s-maxage=60',
 };
 
 export async function OPTIONS() {

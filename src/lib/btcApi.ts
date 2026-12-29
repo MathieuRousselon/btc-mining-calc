@@ -20,6 +20,25 @@ const positiveNumber = (val: unknown): number | null => {
   return Number.isFinite(num) && num > 0 ? num : null;
 };
 
+export const COIN_PRICES_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,kaspa,alephium,litecoin,dogecoin,monero,zcash,ethereum-classic,ravencoin,ergo&vs_currencies=usd,eur&include_last_updated_at=true';
+
+export function bitcoinQuote(prices?:{USD?:number;EUR?:number;time?:number},altPrices?:{
+  bitcoin?:{usd?:number;eur?:number;last_updated_at?:number}
+}){
+  const usable = (usd:unknown,eur:unknown,time:unknown) => {
+    const seconds=positiveNumber(time);
+    return positiveNumber(usd) && positiveNumber(eur) && seconds && seconds<=Date.now()/1000+300 ? seconds : 0;
+  };
+  const primaryTime=usable(prices?.USD,prices?.EUR,prices?.time);
+  const backupTime=usable(altPrices?.bitcoin?.usd,altPrices?.bitcoin?.eur,altPrices?.bitcoin?.last_updated_at);
+  const usePrimary=primaryTime>0 && (Date.now()/1000-primaryTime<300 || primaryTime>=backupTime);
+  const btcPriceUSD = positiveNumber(usePrimary ? prices?.USD : altPrices?.bitcoin?.usd);
+  const btcPriceEUR = positiveNumber(usePrimary ? prices?.EUR : altPrices?.bitcoin?.eur);
+  const timestamp = positiveNumber(usePrimary ? prices?.time : altPrices?.bitcoin?.last_updated_at);
+  if(!primaryTime&&!backupTime)return {btcPriceUSD:null,btcPriceEUR:null,timestamp:null,source:'indisponible'};
+  return {btcPriceUSD,btcPriceEUR,timestamp,source:usePrimary?'mempool.space':'CoinGecko'};
+}
+
 export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
   const [
     prices, height,
@@ -43,32 +62,26 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
     fetchJsonSafe('https://mempool.space/api/v1/mining/hashrate/1w', 60),
     fetchJsonSafe('https://mempool.space/api/v1/difficulty-adjustment', 60),
     fetchJsonSafe(
-      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,kaspa,alephium,litecoin,dogecoin,monero,zcash,ethereum-classic,ravencoin,ergo&vs_currencies=usd,eur&include_last_updated_at=true',
-      360
+      COIN_PRICES_URL,
+      120
     ),
     fetchJsonSafe('https://api.kaspa.org/info/network', 90),
     fetchJsonSafe('https://api.kaspa.org/info/blockreward', 300),
     fetchJsonSafe('https://litecoinspace.org/api/v1/mining/hashrate/1w', 90),
     fetchJsonSafe('https://api.blockchair.com/dogecoin/stats', 120),
-    fetchJsonSafe('https://xmr.2miners.com/api/stats', 90),
+    fetchJsonSafe('https://api.blockchair.com/monero/stats', 90),
     fetchJsonSafe('https://zec.2miners.com/api/stats', 90),
     fetchJsonSafe('https://etc.2miners.com/api/stats', 90),
     fetchJsonSafe('https://rvn.2miners.com/api/stats', 90),
     fetchJsonSafe('https://erg.2miners.com/api/stats', 90),
     fetchJsonSafe('https://api.ergoplatform.com/api/v1/blocks?limit=1', 300),
-    fetchJsonSafe('https://alph.2miners.com/api/stats', 90),
+    fetchJsonSafe('https://backend.mainnet.alephium.org/blocks?limit=1', 90),
   ]);
 
   const parse2MinersDiff = (stats: { nodes?: { difficulty?: string | number }[] } | null) =>
     positiveNumber(stats?.nodes?.[0]?.difficulty);
 
-  const parse2MinersHashrate = (stats: { nodes?: { networkhashps?: string | number }[] } | null) =>
-    positiveNumber(stats?.nodes?.[0]?.networkhashps);
-
-  const usePrimary = positiveNumber(prices?.USD) && positiveNumber(prices?.EUR) && positiveNumber(prices?.time);
-  const btcPriceUSD = positiveNumber(usePrimary ? prices.USD : altPrices?.bitcoin?.usd);
-  const btcPriceEUR = positiveNumber(usePrimary ? prices.EUR : altPrices?.bitcoin?.eur);
-  const timestamp = positiveNumber(usePrimary ? prices.time : altPrices?.bitcoin?.last_updated_at);
+  const {btcPriceUSD,btcPriceEUR,timestamp,source}=bitcoinQuote(prices,altPrices);
   const btcDiff = positiveNumber(btcHashrate?.currentDifficulty);
   const hashrate = positiveNumber(btcHashrate?.currentHashrate);
   if (!timestamp || timestamp > Date.now()/1000 + 300 || !btcPriceUSD || !btcPriceEUR ||
@@ -90,7 +103,7 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
   const ltcDiff = positiveNumber(ltcHashrate?.currentDifficulty) ?? COINS.LTC.defaultDifficulty;
   const dogeDiff = positiveNumber(dogeStats?.data?.difficulty) ?? 25000000;
 
-  const xmrDiffLive = parse2MinersDiff(xmrStats);
+  const xmrDiffLive = positiveNumber(xmrStats?.data?.difficulty);
   const zecDiffLive = parse2MinersDiff(zecStats);
   const etcDiffLive = parse2MinersDiff(etcStats);
   const rvnDiffLive = parse2MinersDiff(rvnStats);
@@ -99,19 +112,19 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
   const ergRewardRaw = positiveNumber(ergBlocks?.items?.[0]?.minerReward);
   const ergBlockReward = ergRewardRaw ? ergRewardRaw / 1e9 : COINS.ERG.blockReward;
 
-  const alphHashrateLive = parse2MinersHashrate(alphStats);
-  const alphDiffLive = parse2MinersDiff(alphStats);
+  const alphHashrateLive = positiveNumber(alphStats?.blocks?.[0]?.hashRate);
+
 
   const liveStatus: Record<CoinId, boolean> = {
     BTC: btcIsFullyLive,
-    KAS: Boolean(kasPrice && positiveNumber(kasNet?.difficulty)),
-    ALPH: Boolean(alphPrice && alphHashrateLive),
-    LTC: Boolean(ltcPrice && positiveNumber(ltcHashrate?.currentDifficulty)),
+    KAS: Boolean(kasPrice && positiveNumber(kasNet?.difficulty) && positiveNumber(kasReward?.blockreward)),
+    ALPH: false, // Récompense indicative même si le débit est disponible.
+    LTC: Boolean(ltcPrice && positiveNumber(ltcHashrate?.currentDifficulty) && positiveNumber(dogeStats?.data?.difficulty) && positiveNumber(altPrices?.dogecoin?.usd) && Math.abs(Date.now()-Number(altPrices?.dogecoin?.last_updated_at)*1000)<300000),
     XMR: Boolean(xmrPrice && xmrDiffLive),
     ZEC: Boolean(zecPrice && zecDiffLive),
     ETC: Boolean(etcPrice && etcDiffLive),
     RVN: Boolean(rvnPrice && rvnDiffLive),
-    ERG: Boolean(ergPrice && ergDiffLive),
+    ERG: Boolean(ergPrice && ergDiffLive && ergRewardRaw),
   };
 
   const sampledAt = Date.now();
@@ -121,8 +134,12 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
   for (const [symbol, key] of Object.entries(names)) {
     const coin = symbol as CoinId;
     const time = positiveNumber(altPrices?.[key]?.last_updated_at);
-    if (time && time*1000 <= sampledAt + 300000) quoteTimes[coin] = time*1000;
+    if (positiveNumber(altPrices?.[key]?.usd) && time && time*1000 <= sampledAt + 300000) quoteTimes[coin] = time*1000;
     liveStatus[coin] = liveStatus[coin] && !!quoteTimes[coin] && sampledAt - quoteTimes[coin]! < 300000;
+  }
+  for(const [id,stats] of [['ZEC',zecStats],['ETC',etcStats],['RVN',rvnStats],['ERG',ergStats]] as const){
+    const beat=positiveNumber(stats?.nodes?.[0]?.lastBeat);
+    if(!beat || Math.abs(sampledAt-beat*1000)>300000) liveStatus[id]=false;
   }
   const updatedAt = new Date(timestamp * 1000).toLocaleString('fr-FR', {
     dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris',
@@ -130,7 +147,7 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
 
   return {
     blockHeight: height, quoteTimes, sampledAt,
-    btcSource: usePrimary ? 'mempool.space' : 'CoinGecko',
+    btcSource: source,
     btcPriceUSD,
     btcPriceEUR,
     difficulty: btcDiff,
@@ -160,7 +177,7 @@ export async function getBitcoinNetworkData(): Promise<NetworkData | null> {
     difficulties: {
       BTC: btcDiff,
       KAS: kasDiff,
-      ALPH: alphDiffLive ?? COINS.ALPH.defaultDifficulty,
+      ALPH: COINS.ALPH.defaultDifficulty,
       LTC: ltcDiff,
       XMR: xmrDiffLive ?? COINS.XMR.defaultDifficulty,
       ZEC: zecDiffLive ?? COINS.ZEC.defaultDifficulty,

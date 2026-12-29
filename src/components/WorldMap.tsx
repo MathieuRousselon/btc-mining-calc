@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldData from 'world-atlas/countries-110m.json';
+import { useMoney } from './Preferences';
 import { AsicMiner, CountryData, NetworkData, SimulationOptions, TariffType } from '@/types/mining';
 import { calculateMiningProfitability } from '@/lib/calculator';
 
@@ -63,12 +64,8 @@ export default function WorldMap({
   tariffType,
   onSelectCountry,
 }: Props) {
-  const [hoveredCountry, setHoveredCountry] = useState<{
-    code: string;
-    name: string;
-    profit: number;
-    kwh: number;
-  } | null>(null);
+  const {amount}=useMoney();
+  const [hoveredCode,setHoveredCode]=useState<string|null>(null);
 
   const geographies = useMemo(() => {
     const topo = worldData as unknown as TopoJSON.Topology;
@@ -97,6 +94,7 @@ export default function WorldMap({
     return map;
   }, [countries, selectedAsic, network, tariffType, quantity, options, selectedPrice, selectedCode]);
 
+  const hoveredCountry=hoveredCode?dataByCode[hoveredCode]:null;
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs relative overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
@@ -109,14 +107,14 @@ export default function WorldMap({
           </span>
 
           {hoveredCountry && (
-            <span className="text-xs bg-slate-900 text-white px-3 py-1 rounded-lg shadow-xs flex items-center gap-1.5">
-              <span className="font-mono text-amber-400 font-bold">{hoveredCountry.code}</span>
-              <span>{hoveredCountry.name}</span>
-              <span className="text-slate-400">(${hoveredCountry.kwh}/kWh) :</span>
+            <span className="text-xs bg-slate-900 text-white px-3 py-1 rounded-lg shadow-xs flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-amber-400 font-bold">{hoveredCountry.country.code}</span>
+              <span>{hoveredCountry.country.name}</span>
+              <span className="text-slate-400">({amount(hoveredCountry.kwh,5)}/kWh) :</span>
               <strong
                 className={hoveredCountry.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}
               >
-                {hoveredCountry.profit >= 0 ? '+' : ''}${hoveredCountry.profit.toFixed(2)}/mois
+                {hoveredCountry.profit >= 0 ? '+' : ''}{amount(hoveredCountry.profit)}/mois
               </strong>
             </span>
           )}
@@ -153,16 +151,8 @@ export default function WorldMap({
                 fill={fillColor}
                 stroke={isSelected ? '#0f172a' : '#ffffff'}
                 strokeWidth={isSelected ? 1.75 : 0.6}
-                onMouseEnter={() =>
-                  info &&
-                  setHoveredCountry({
-                    code: alpha2,
-                    name: info.country.name,
-                    profit: info.profit,
-                    kwh: info.kwh,
-                  })
-                }
-                onMouseLeave={() => setHoveredCountry(null)}
+                onMouseEnter={()=>setHoveredCode(info?alpha2:null)}
+                onMouseLeave={()=>setHoveredCode(null)}
                 onClick={() => info && onSelectCountry(alpha2)}
                 className={`transition-all duration-150 ${
                   info ? 'cursor-pointer hover:opacity-85' : 'cursor-default'

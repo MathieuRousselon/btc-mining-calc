@@ -1,132 +1,72 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { AsicCategory, MODERN_ASICS_SHA256 } from '@/data/asicsModern';
+import {useState} from 'react';
+import Link from 'next/link';
+import {Cpu, ArrowUpRight} from 'lucide-react';
+import machines from '@/data/asics.json';
+import Image from 'next/image';
+import {COINS} from '@/data/coins';
+import type {CoinId} from '@/types/mining';
+import {Money} from './Preferences';
 
-export default function ModernAsicCatalog() {
-  const [categoryFilter, setCategoryFilter] = useState<'all' | AsicCategory>('all');
-  const [maxWatts, setMaxWatts] = useState('');
-  const [maxNoiseDb, setMaxNoiseDb] = useState('');
+function specs(m:typeof machines[number]){
+  const unit=COINS[m.coin as CoinId].hashrateUnit;
+  return {
+    Puissance:m.hashrate.toLocaleString('fr-FR')+' '+unit,
+    Consommation:m.powerWatts.toLocaleString('fr-FR')+' W',
+    Rendement:(m.powerWatts/m.hashrate).toLocaleString('fr-FR',{maximumSignificantDigits:4})+' J/'+unit.split('/')[0],
+    Bruit:m.noiseDb==null?'Non renseigné':m.noiseDb+' dB',
+    Prix:<span>{m.priceKind} · <Money usd={m.priceUSD}/></span>,
+    Source:<a className="underline" href={m.affiliateUrl} target="_blank" rel="noopener noreferrer">
+      {m.priceSource} · {m.priceDate.split('-').reverse().join('/')}
+    </a>
+  };
+}
 
-  const limitWatts = maxWatts.trim() !== '' ? Number(maxWatts) : null;
-  const limitNoise = maxNoiseDb.trim() !== '' ? Number(maxNoiseDb) : null;
-
-  const filtered = MODERN_ASICS_SHA256.filter((item) => {
-    if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
-    if (limitWatts !== null && (item.powerWatts === null || item.powerWatts > limitWatts)) {
-      return false;
-    }
-    if (limitNoise !== null && (item.noiseDb === null || item.noiseDb > limitNoise)) {
-      return false;
-    }
-    return true;
-  });
-
-  const catLabel = (cat: AsicCategory) =>
-    cat === 'home_solo'
-      ? 'Home / Solo'
-      : cat === 'home_quiet'
-        ? 'Home silencieux'
-        : 'Industriel';
-
-  return (
-    <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
-      <p className="text-sm">{filtered.length} modèles affichés · {MODERN_ASICS_SHA256.filter(a => (limitNoise !== null && a.noiseDb === null) || (limitWatts !== null && a.powerWatts === null)).length} exclus pour données manquantes.</p>
-      <div className="border-b border-slate-100 pb-4">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-          Générations récentes SHA-256
-        </span>
-        <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
-          Catalogue matériel filtrable (puissance &amp; bruit)
-        </h2>
-        <p className="text-xs text-slate-600 mt-1">
-          Les budgets sont modifiables dans le simulateur. Vérifiez la variante, le bruit et le prix livré avant tout achat.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-3 text-xs items-end">
-        <div className="space-y-1">
-          <div className="font-semibold text-slate-700">Catégorie</div>
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as 'all' | AsicCategory)}
-            className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
-          >
-            <option value="all">Toutes ({MODERN_ASICS_SHA256.length})</option>
-            <option value="home_solo">Home / Solo (Bitaxe, NerdQaxe++)</option>
-            <option value="home_quiet">Home silencieux (Avalon Nano 3S)</option>
-            <option value="industrial">Industriel (S23, S21+, M70, A16)</option>
-          </select>
-        </div>
-
-        <label className="space-y-1">
-          <span className="block font-semibold text-slate-700">Puissance max (W)</span>
-          <input
-            type="number"
-            min="0"
-            placeholder="ex. 500"
-            value={maxWatts}
-            onChange={(e) => setMaxWatts(e.target.value)}
-            className="w-32 px-3 py-2 rounded-xl border border-slate-300 font-mono"
-          />
-        </label>
-
-        <label className="space-y-1">
-          <span className="block font-semibold text-slate-700">Bruit max (dB)</span>
-          <input
-            type="number"
-            min="0"
-            placeholder="ex. 45"
-            value={maxNoiseDb}
-            onChange={(e) => setMaxNoiseDb(e.target.value)}
-            className="w-32 px-3 py-2 rounded-xl border border-slate-300 font-mono"
-          />
-        </label>
-      </div>
-
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        {filtered.map((item) => (
-          <div
-            key={item.id}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3"
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-bold text-slate-900">{item.name}</div>
-                  <div className="text-[11px] text-slate-500">{item.manufacturer}</div>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-semibold">
-                  {catLabel(item.category)}
-                </span>
-              </div>
-
-              <div className="font-mono text-[11px] text-slate-700 space-y-0.5 pt-1">
-                <div>Hashrate : {item.hashrateTH !== null ? `${item.hashrateTH} TH/s` : 'Non documenté'}</div>
-                <div>Conso : {item.powerWatts !== null ? `${item.powerWatts} W` : 'Non documenté'}</div>
-                <div>Bruit : {item.noiseDb !== null ? `${item.noiseDb} dB` : 'Non documenté'}</div>
-                <div>
-                  Prix :{' '}
-                  {item.estimatedPriceUSD !== null
-                    ? `$${item.estimatedPriceUSD.toLocaleString('fr-FR')}`
-                    : 'À vérifier'}
-                </div>
-              </div>
-
-              <p className="text-[11px] text-slate-600 leading-relaxed">{item.notes}</p>
-            </div>
-
-            <a
-              href={item.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-bold text-slate-900 underline hover:text-amber-700"
-            >
-              Voir la référence
-            </a>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+export default function Catalog(){
+  const [query,search]=useState('');
+  const [coin,filter]=useState('');
+  const [limit,power]=useState('');
+  const [noise,setNoise]=useState('');
+  const [category,setCategory]=useState('');
+  const [ids,select]=useState<string[]>([]);
+  const selected=machines.filter(m=>ids.includes(m.id));
+  const result=machines.filter(m=>(!coin||coin===m.coin)&&(!limit||m.powerWatts<=Number(limit))
+    &&(!noise||(m.noiseDb!=null&&m.noiseDb<=Number(noise)))
+    &&(!category||category===(m.powerWatts>1000?'industrial':m.powerWatts>100?'home':'mini'))
+    &&(m.manufacturer+' '+m.name).toLowerCase().includes(query.trim().toLowerCase()));
+  return <>
+    <div className="filters">
+      <label>Rechercher<input type="search" placeholder="Modèle ou fabricant" value={query} onChange={e=>search(e.target.value)}/></label>
+      <label>Cryptomonnaie<select value={coin} onChange={e=>filter(e.target.value)}><option value="">Toutes</option>
+        {[...new Set(machines.map(m=>m.coin))].map(id=><option key={id}>{id}</option>)}</select></label>
+      <label>Consommation maximale (W)<input type="number" min="0" placeholder="Sans limite" value={limit} onChange={e=>power(e.target.value)}/></label>
+      <label>Catégorie<select value={category} onChange={e=>setCategory(e.target.value)}>
+        <option value="">Toutes</option><option value="mini">Mini (≤ 100 W)</option>
+        <option value="home">Maison (101 à 1 000 W)</option><option value="industrial">Industriel (&gt; 1 000 W)</option>
+      </select></label>
+      <label>Bruit maximal (dB)<input type="number" min="0" placeholder="Sans limite" value={noise} onChange={e=>setNoise(e.target.value)}/></label>
+    </div>
+    {noise&&<small>Les machines dont le bruit est inconnu sont exclues.</small>}
+    {selected.length>0&&<section className="panel stack">
+      <h2>Comparaison · {ids.length}/4</h2>
+      {selected.length===1&&<p>Choisissez une deuxième machine pour comparer.</p>}
+      <div className="scroll" tabIndex={0}><table><thead><tr><th>Machine</th>{selected.map(m=><th key={m.id}>{m.name}<br/><button className="underline" onClick={()=>select(ids.filter(i=>i!==m.id))}>Retirer</button></th>)}</tr></thead>
+      <tbody>{Object.keys(specs(selected[0])).map(k=><tr key={k}><th>{k}</th>{selected.map(m=><td key={m.id}>{specs(m)[k as keyof ReturnType<typeof specs>]}</td>)}</tr>)}</tbody></table></div>
+      <small>Comparez les rendements pour un même algorithme et une même unité.</small>
+    </section>}
+    <p role="status">{result.length} résultat{result.length>1?'s':''} · Montants indicatifs à la date indiquée. Vérifiez la variante, les taxes et la livraison.</p>
+    <div className="catalog">{result.map(m=><article key={m.id} className="panel stack">
+      <div className="below"><Cpu aria-hidden size={22}/><small>{m.manufacturer} · {m.coin}</small></div>
+      <h2>{m.name}</h2>
+      {m.id.startsWith('rig-6x-rtx4070-')&&<figure>
+        <Image src="/rtx4070-halicki.jpg" alt="Une carte Gigabyte GeForce RTX 4070 Aero OC de 12 Go" width={4492} height={2902} sizes="(max-width:740px) 90vw, 330px" className="rounded-xl"/>
+        <figcaption className="text-xs mt-1">Une des six cartes, modèle illustratif · <Link className="underline" href="/sources#photo">Jacek Halicki, CC BY-SA 4.0</Link></figcaption>
+      </figure>}
+      <dl>{Object.entries(specs(m)).map(([k,v])=><div key={k} className="below"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {m.priceNote&&<small>{m.priceNote} {m.id.startsWith('rig-')&&<Link className="underline" href="/sources#budgets">Méthode</Link>}</small>}
+      <label className="check"><input type="checkbox" disabled={ids.length>=4&&!ids.includes(m.id)} checked={ids.includes(m.id)} onChange={e=>select(e.target.checked?[...ids,m.id]:ids.filter(i=>i!==m.id))}/> Comparer</label>
+      <Link prefetch={false} className="action" href={'/?coin='+m.coin+'&asic='+m.id}>Simuler avec cette machine <ArrowUpRight size={16}/></Link>
+    </article>)}</div>
+  </>;
 }

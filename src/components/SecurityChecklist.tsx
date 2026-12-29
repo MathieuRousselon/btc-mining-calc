@@ -46,7 +46,7 @@ const AUDIT_ITEMS: AuditItem[] = [
   {
     id: 'checksum',
     category: 'Firmware',
-    title: 'Vérification de l&apos;empreinte SHA-256 des firmwares',
+    title: "Vérification de l’empreinte SHA-256 des firmwares",
     description:
       'Contrôle systématique de la signature cryptographique avant toute mise à jour.',
     weight: 15,

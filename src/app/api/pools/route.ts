@@ -1,6 +1,8 @@
+import { poolsEnabled } from '@/config/features';
 import { activePools } from '@/lib/poolRegistry';
 
 export async function GET() {
+  if (!poolsEnabled) return new Response(null, {status:404});
   const pools = await activePools();
   return Response.json({ pools }, { headers: { 'Cache-Control': 'no-store' } });
 }

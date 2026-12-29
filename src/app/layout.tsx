@@ -1,5 +1,5 @@
 import Audience from '@/components/Audience';
-import Feedback from '@/components/Feedback';
+import { Preferences } from '@/components/Preferences';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     'miner vs acheter bitcoin dca',
     'tarif edf minage france tempo hc',
     'loterie solo mining bitaxe',
-    'comparateur pools bitcoin stratum v2',
+    'carte mondiale du minage',
     'coût électricité minage pays',
   ],
   alternates: {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: SITE_CONFIG.locale,
-    url: SITE_CONFIG.url,
+
     siteName: SITE_CONFIG.shortName,
     title: `${SITE_CONFIG.shortName} — Où est-il rentable de miner de la Crypto ?`,
     description: SITE_CONFIG.description,
@@ -85,10 +85,12 @@ export default function RootLayout({
           }}
         />
 
+        <Preferences>
+        <a className="skip" href="#contenu">Aller au contenu</a>
         <Navbar />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1" id="contenu" tabIndex={-1}>{children}</div>
         <Footer />
-        <Feedback />
+        </Preferences>
         <Audience />
       </body>
     </html>

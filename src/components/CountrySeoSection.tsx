@@ -1,3 +1,4 @@
+import {Money} from '@/components/Preferences';
 import Link from 'next/link';
 import {
   COUNTRY_CUSTOM_OVERRIDES,
@@ -110,7 +111,7 @@ export default function CountrySeoSection({ countryCode, countryName }: Props) {
             >
               <div className="font-bold text-slate-900 truncate">{other.name}</div>
               <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                Ind. ${other.industrialKwhUSD.toFixed(3)}/kWh
+                Ind. <Money usd={other.industrialKwhUSD} digits={4}/>/kWh
               </div>
             </Link>
           ))}

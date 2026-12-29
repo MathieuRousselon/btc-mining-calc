@@ -1,5 +1,6 @@
+import { SITE_CONFIG } from '../../../config/brand.ts';
 const topics = ['Avis', 'Suggestion', 'Bug', 'Erreur de calcul', 'Demande de pool'];
-const modes = ['Solo', 'Partagé', 'Les deux'];
+const modes = ['Solo', 'Partagée'];
 const recent: number[] = [];
 
 function webhook() {
@@ -31,6 +32,10 @@ export async function POST(req: Request) {
   const pool = body.topic === 'Demande de pool';
   const coin = typeof body.coin === 'string' ? body.coin.trim() : '';
   if (pool && (!/^[\p{L}\p{N}][\p{L}\p{N} ._+-]{0,39}$/u.test(coin) || !modes.includes(body.mode))) return status(400);
+  const hardware = typeof body.hardware === 'string' ? body.hardware.trim() : '';
+  const power = Number(body.power);
+  if (pool && (!/^[\p{L}\p{N} ._()+/-]{1,70}$/u.test(hardware) || !Number.isFinite(power) ||
+      power < 0.000001 || power > 1e9 || !['H/s','kH/s','MH/s','GH/s','TH/s','PH/s','EH/s','kSol/s'].includes(body.unit))) return status(400);
   if (text.length > 1000 || (!pool && !text) || /@|https?:\/\/|discord\.gg\//i.test(text)) return status(400);
   if (body.rating != null && (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5)) return status(400);
 
@@ -40,8 +45,9 @@ export async function POST(req: Request) {
   if (recent.length >= 8) return status(429);
   recent.push(now);
   const content = [
-    '**MiningCalc · ' + body.topic + '**',
+    '**' + SITE_CONFIG.name + ' · ' + body.topic + '**',
     pool ? 'Crypto : ' + coin + ' · Mode : ' + body.mode : '',
+    pool ? 'Matériel : ' + hardware + ' · ' + power + ' ' + body.unit : '',
     body.topic === 'Avis' && body.rating ? 'Note : ' + body.rating + '/5' : '',
     text ? '>>> ' + text : '',
   ].filter(Boolean).join('\n');

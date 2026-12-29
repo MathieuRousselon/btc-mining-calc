@@ -159,3 +159,9 @@ main pre{max-width:100%}
 .catalog .below dd{max-width:100%;text-align:right}
 .catalog .below dd a{font-size:12px;color:var(--muted)}
 .catalog .panel .action{margin-top:auto}
+
+.page .number input[type=text]{background:transparent;border:none;height:100%;font-variant-numeric:tabular-nums}
+.page button[aria-pressed=true]{color:var(--accent);border-color:var(--orange)}
+.quote{flex-wrap:wrap}
+.quote small{white-space:normal}
+.page .below{row-gap:10px}

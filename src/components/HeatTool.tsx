@@ -1,5 +1,6 @@
 "use client";
 import {useState} from 'react';
+import AmountInput from './AmountInput';
 import {useMoney} from './Preferences';
 
 export default function HeatTool(){
@@ -15,9 +16,10 @@ export default function HeatTool(){
       {['Consommation (W)','Heures par jour','Mois de chauffage','Chaleur valorisée (%)','Coût du chauffage évité ('+unit+'/kWh utile)'].map((label,i)=>{
         const fx=i===4?factor:1;
         return <label key={i}><span>{label}</span>
-          <input type="number" step="any" min={0} max={limits[i]*fx}
-            value={inputs[i]===''?'':Number((+inputs[i]*fx).toFixed(6))}
-            onChange={e=>setInputs(inputs.map((v,j)=>i!==j?v:e.target.value===''?'':String(+e.target.value/fx)))}/>
+          {i===4?<AmountInput scale={fx} digits={5} value={inputs[i]===''?NaN:+inputs[i]}
+            onValue={n=>setInputs(inputs.map((v,j)=>i!==j?v:Number.isFinite(n)?String(n):''))}/>:
+            <input type="number" step="any" min={0} max={limits[i]} value={inputs[i]}
+            onChange={e=>setInputs(inputs.map((v,j)=>i!==j?v:e.target.value))}/>}
         </label>;
       })}
     </div>

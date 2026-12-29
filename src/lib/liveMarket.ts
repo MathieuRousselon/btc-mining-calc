@@ -1,3 +1,5 @@
+import {bitcoinQuote,COIN_PRICES_URL} from './btcApi.ts';
+
 export interface LiveMarketSnapshot {
   isLive: boolean;
   status: 'live' | 'degraded';
@@ -56,48 +58,39 @@ export function getBitcoinBlockReward(blockHeight: number): number {
 export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
   const warnings: string[] = [];
 
-  const [pricesRes, diffRes, heightRes, hashrateRes, feesRes] =
+  const [pricesRes, diffRes, heightRes, hashrateRes, feesRes, alternate] =
     await Promise.allSettled([
-      fetchJson<{ USD?: number; EUR?: number; time?: number }>(`${MEMPOOL_BASE}/v1/prices`, 120),
+      fetchJson<{ USD?: number; EUR?: number; time?: number }>(`${MEMPOOL_BASE}/v1/prices`, 60),
       fetchJson<{
         difficultyChange?: number;
         remainingBlocks?: number;
         estimatedRetargetDate?: number;
-      }>(`${MEMPOOL_BASE}/v1/difficulty-adjustment`, 300),
-      fetchText(`${MEMPOOL_BASE}/blocks/tip/height`, 120),
+      }>(`${MEMPOOL_BASE}/v1/difficulty-adjustment`, 60),
+      fetchText(`${MEMPOOL_BASE}/blocks/tip/height`, 60),
       fetchJson<{ currentDifficulty?: number; currentHashrate?: number }>(
         `${MEMPOOL_BASE}/v1/mining/hashrate/1w`,
-        600
+        60
       ),
       fetchJson<{ fastestFee?: number; halfHourFee?: number }>(
         `${MEMPOOL_BASE}/v1/fees/recommended`,
         120
       ),
+      fetchJson<Parameters<typeof bitcoinQuote>[1]>(COIN_PRICES_URL,120),
     ]);
 
-  let btcPriceUSD: number | null = null;
-  let btcPriceEUR: number | null = null;
-  if (pricesRes.status === 'fulfilled') {
-    btcPriceUSD =
-      typeof pricesRes.value.USD === 'number' && pricesRes.value.USD > 0
-        ? pricesRes.value.USD
-        : null;
-    btcPriceEUR =
-      typeof pricesRes.value.EUR === 'number' && pricesRes.value.EUR > 0
-        ? pricesRes.value.EUR
-        : null;
-  } else {
-    warnings.push('Prix spot BTC indisponible (mempool.space).');
-  }
-
-  const eurPerUsd =
-    btcPriceUSD && btcPriceEUR ? Number((btcPriceEUR / btcPriceUSD).toFixed(6)) : null;
+  const {btcPriceUSD,btcPriceEUR,timestamp,source}=bitcoinQuote(
+    pricesRes.status==='fulfilled'?pricesRes.value:undefined,
+    alternate.status==='fulfilled'?alternate.value:undefined
+  );
+  if(!timestamp)warnings.push('Cours BTC indisponible.');
+  const eurPerUsd=btcPriceUSD&&btcPriceEUR?btcPriceEUR/btcPriceUSD:null;
+  const stamp=timestamp?timestamp*1000:null;
 
   let blockHeight: number | null = null;
   let blockRewardBTC: number | null = null;
   if (heightRes.status === 'fulfilled') {
-    const parsed = Number.parseInt(heightRes.value.trim(), 10);
-    if (Number.isFinite(parsed) && parsed > 0) {
+    const parsed = Number(heightRes.value.trim());
+    if (Number.isSafeInteger(parsed) && parsed > 0) {
       blockHeight = parsed;
       blockRewardBTC = getBitcoinBlockReward(parsed);
     }
@@ -108,14 +101,14 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
   let difficultyChangePercent: number | null = null;
   let remainingBlocks: number | null = null;
   let estimatedRetargetDate: string | null = null;
-  if (diffRes.status === 'fulfilled') {
+  if (diffRes.status === 'fulfilled' && diffRes.value) {
     if (typeof diffRes.value.difficultyChange === 'number') {
       difficultyChangePercent = Number(diffRes.value.difficultyChange.toFixed(2));
     }
     if (typeof diffRes.value.remainingBlocks === 'number') {
       remainingBlocks = diffRes.value.remainingBlocks;
     }
-    if (typeof diffRes.value.estimatedRetargetDate === 'number') {
+    if (typeof diffRes.value.estimatedRetargetDate === 'number' && Math.abs(diffRes.value.estimatedRetargetDate)<8.64e15) {
       estimatedRetargetDate = new Date(
         diffRes.value.estimatedRetargetDate
       ).toISOString();
@@ -126,7 +119,7 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
 
   let difficulty: number | null = null;
   let networkHashrateEH: number | null = null;
-  if (hashrateRes.status === 'fulfilled') {
+  if (hashrateRes.status === 'fulfilled' && hashrateRes.value) {
     if (typeof hashrateRes.value.currentDifficulty === 'number') {
       difficulty = hashrateRes.value.currentDifficulty;
     }
@@ -139,7 +132,7 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
 
   let fastestFeeSatVb: number | null = null;
   let halfHourFeeSatVb: number | null = null;
-  if (feesRes.status === 'fulfilled') {
+  if (feesRes.status === 'fulfilled' && feesRes.value) {
     if (typeof feesRes.value.fastestFee === 'number') {
       fastestFeeSatVb = feesRes.value.fastestFee;
     }
@@ -148,12 +141,6 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
     }
   }
 
-  const time = pricesRes.status === 'fulfilled' ? pricesRes.value.time : undefined;
-  const stamp = time && Number.isFinite(time) && time > 0 && time * 1000 <= Date.now() + 300000 ? time * 1000 : null;
-  if (!stamp) {
-    btcPriceUSD = null;
-    btcPriceEUR = null;
-  }
   const isLive = Boolean(stamp && Date.now() - stamp < 300000 && btcPriceUSD && difficulty && blockRewardBTC !== null);
 
   return {
@@ -172,7 +159,7 @@ export async function getLiveMarketSnapshot(): Promise<LiveMarketSnapshot> {
     fastestFeeSatVb,
     halfHourFeeSatVb,
     updatedAt: new Date(stamp ?? Date.now()).toISOString(),
-    source: 'mempool.space',
+    source,
     warnings,
   };
 }

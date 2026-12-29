@@ -67,12 +67,12 @@
     "hashrate": 214,
     "powerWatts": 3140,
     "noiseDb": 75,
-    "priceUSD": 2689,
-    "affiliateUrl": "https://asicmarketplace.com/product/microbt-whatsminer-m70-bitcoin-miner/",
-    "priceSource": "ASIC Marketplace",
-    "priceDate": "2026-12-28",
+    "priceUSD": 2246,
+    "affiliateUrl": "https://asicminersdirect.com/product/microbt-whatsminer-m70-214th/",
+    "priceSource": "ASIC Miners Direct",
+    "priceDate": "2026-12-29",
     "priceKind": "Prix relevé",
-    "priceNote": "Modèle de 214 TH/s."
+    "priceNote": "Prix promotionnel du modèle 214 TH/s."
   },
   {
     "id": "whatsminer-m60",
@@ -222,16 +222,16 @@
   {
     "id": "ryzen-9-7950x",
     "coin": "XMR",
-    "name": "Rig CPU Ryzen 9 7950X (22 kH/s)",
+    "name": "Rig CPU Ryzen 9 7950X (27 kH/s)",
     "manufacturer": "AMD Custom",
-    "hashrate": 22,
-    "powerWatts": 170,
+    "hashrate": 27,
+    "powerWatts": 238,
     "priceUSD": 1392,
     "affiliateUrl": "https://moneromachines.com/builds",
     "priceSource": "MoneroMachines",
     "priceDate": "2026-12-28",
     "priceKind": "Budget estimé",
-    "priceNote": "Configuration complète comparable. Les composants et la consommation peuvent varier."
+    "priceNote": "Configuration indicative MoneroMachines. Les composants et la consommation peuvent varier."
   },
   {
     "id": "antminer-z15-pro",
@@ -264,29 +264,29 @@
   {
     "id": "rig-6x-rtx4070-rvn",
     "coin": "RVN",
-    "name": "Rig 6x NVIDIA RTX 4070 (210 MH/s)",
+    "name": "6 × NVIDIA RTX 4070 (198,36 MH/s)",
     "manufacturer": "GPU Custom",
-    "hashrate": 210,
-    "powerWatts": 960,
+    "hashrate": 198.36,
+    "powerWatts": 1014,
     "priceUSD": 4812.75,
     "affiliateUrl": "https://bobymining.com/guide-rig-minage",
     "priceSource": "Boby Mining",
     "priceDate": "2026-12-28",
     "priceKind": "Budget estimé",
-    "priceNote": "Configuration complète de six cartes. Même matériel pour RVN et ERG."
+    "priceNote": "Budget du montage complet. Débit et watts des six cartes seules, hors plateforme."
   },
   {
     "id": "rig-6x-rtx4070-erg",
     "coin": "ERG",
-    "name": "Rig 6x NVIDIA RTX 4070 (780 MH/s)",
+    "name": "6 × NVIDIA RTX 4070 (721,8 MH/s)",
     "manufacturer": "GPU Custom",
-    "hashrate": 780,
-    "powerWatts": 840,
+    "hashrate": 721.8,
+    "powerWatts": 432,
     "priceUSD": 4812.75,
     "affiliateUrl": "https://bobymining.com/guide-rig-minage",
     "priceSource": "Boby Mining",
     "priceDate": "2026-12-28",
     "priceKind": "Budget estimé",
-    "priceNote": "Configuration complète de six cartes. Même matériel pour RVN et ERG."
+    "priceNote": "Budget du montage complet. Débit et watts des six cartes seules, hors plateforme."
   }
 ]

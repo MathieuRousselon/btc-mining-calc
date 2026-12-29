@@ -17,7 +17,7 @@ export function calculatePoolFeeSavingsUSD(
   durationMonths: number
 ): number {
   const feeDiff = Math.max(0, standardFeePercent - promoFeePercent) / 100;
-  const days = Math.max(0, durationMonths) * (365 / 12);
+  const days = Math.max(0, durationMonths) * 30.4375;
   return dailyGrossRevenueUSD * feeDiff * days;
 }
 
@@ -176,7 +176,7 @@ export function calculateSoloLottery(
   hashrateTH: number,
   difficulty: number
 ): SoloLotteryResult {
-  if (hashrateTH <= 0 || difficulty <= 0) {
+  if (!Number.isFinite(hashrateTH) || !Number.isFinite(difficulty) || hashrateTH <= 0 || difficulty <= 0) {
     return {
       expectedBlocksPerDay: 0,
       oddsPerBlockOneIn: null,
@@ -198,10 +198,10 @@ export function calculateSoloLottery(
     expectedBlocksPerDay: lambdaDay,
     oddsPerBlockOneIn: probPerBlock > 0 ? 1 / probPerBlock : null,
     probPerBlock,
-    prob1Day: 1 - Math.exp(-lambdaDay),
-    prob1Month: 1 - Math.exp(-lambdaDay * 30.4375),
-    prob1Year: 1 - Math.exp(-lambdaDay * 365.25),
-    prob5Years: 1 - Math.exp(-lambdaDay * 365.25 * 5),
+    prob1Day: -Math.expm1(-lambdaDay),
+    prob1Month: -Math.expm1(-lambdaDay * 30.4375),
+    prob1Year: -Math.expm1(-lambdaDay * 365.25),
+    prob5Years: -Math.expm1(-lambdaDay * 365.25 * 5),
     meanDaysToBlock: lambdaDay > 0 ? 1 / lambdaDay : null,
     meanYearsToBlock: lambdaDay > 0 ? 1 / (lambdaDay * 365.25) : null,
   };

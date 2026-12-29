@@ -1,5 +1,6 @@
 'use client';
 
+import AmountInput from './AmountInput';
 import {useMoney} from './Preferences';
 import { useState } from 'react';
 import {
@@ -15,8 +16,6 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
   const {rate,currency,unit,amount}=useMoney();
   const scale=currency==='USD'&&rate?1/rate:1;
   const symbol=rate?unit:'€';
-  const display=(v:string)=>v===''?'':Number((+v*scale).toFixed(8));
-  const euros=(v:string)=>v===''?'':String(+v/scale);
   const cost=(v:number,digits:number)=>rate?amount(v/rate,digits):v.toLocaleString('fr-FR',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' €';
   const [mode, setMode] = useState<FranceTariffMode>('hphc');
   const [watts, setWatts] = useState('800');
@@ -36,11 +35,15 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
   const [tempoRedHp, setTempoRedHp] = useState('');
   const [cutRedPeak, setCutRedPeak] = useState(true);
 
+  const filled=(s:string)=>s.trim()!==''&&Number.isFinite(+s)&&+s>=0;
+  const valid=filled(watts)&&+watts>0 && (mode==='base'?filled(baseRate):
+    mode==='tempo'||(filled(hcRate)&&filled(hpRate)&&filled(hcHoursPerDay)&&+hcHoursPerDay<=24&&
+      (mode!=='solar_hybrid'||(filled(solarHoursPerDay)&&+solarHoursPerDay<=24))));
   const kw = Math.max(0, (Number(watts) || 0) / 1000);
   const numBase = Math.max(0, Number(baseRate) || 0);
   const numHc = Math.max(0, Number(hcRate) || 0);
   const numHp = hpRate.trim() !== '' ? Math.max(0, Number(hpRate) || 0) : numBase;
-  const hcHours = Math.min(24, Math.max(0, Number(hcHoursPerDay) || 0));
+  const hcHours = mode==="tempo"?8:Math.min(24, Math.max(0, Number(hcHoursPerDay) || 0));
   const hpHours = 24 - hcHours;
   const solarHours = Math.min(24, Math.max(0, Number(solarHoursPerDay) || 0));
 
@@ -143,7 +146,7 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <label className="space-y-1">
-          <span className="font-semibold text-slate-700">Puissance machine / heater (W)</span>
+          <span className="font-semibold text-slate-700">Puissance de la machine (W)</span>
           <input
             type="number"
             min="0"
@@ -156,13 +159,8 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
         {mode === 'base' && (
           <label className="space-y-1">
             <span className="font-semibold text-slate-700">Tarif Base ({symbol}/kWh TTC)</span>
-            <input
-              type="number"
-              step="any"
-              value={display(baseRate)}
-              onChange={(e) => setBaseRate(euros(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-            />
+            <AmountInput scale={scale} digits={5} value={baseRate===''?NaN:Number(baseRate)}
+                onValue={n=>setBaseRate(Number.isFinite(n)?String(n):'')}/>
           </label>
         )}
 
@@ -170,13 +168,8 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
           <>
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Tarif HC ({symbol}/kWh TTC)</span>
-              <input
-                type="number"
-                step="any"
-                value={display(hcRate)}
-                onChange={(e) => setHcRate(euros(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-              />
+              <AmountInput scale={scale} digits={5} value={hcRate===''?NaN:Number(hcRate)}
+                onValue={n=>setHcRate(Number.isFinite(n)?String(n):'')}/>
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Heures Creuses / jour</span>
@@ -195,14 +188,8 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
         {(mode === 'hphc' || mode === 'solar_hybrid') && (
           <label className="space-y-1">
             <span className="font-semibold text-slate-700">Tarif HP ({symbol}/kWh, à vérifier)</span>
-            <input
-              type="number"
-              step="any"
-              placeholder={String(display(baseRate))}
-              value={display(hpRate)}
-              onChange={(e) => setHpRate(euros(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-            />
+            <AmountInput scale={scale} digits={5} value={hpRate===''?NaN:Number(hpRate)}
+                onValue={n=>setHpRate(Number.isFinite(n)?String(n):'')}/>
           </label>
         )}
 
@@ -233,14 +220,8 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
           ].map(([label, val, setter]) => (
             <label key={(label as string).replace('€',symbol)} className="space-y-1">
               <span className="font-semibold text-slate-700">{(label as string).replace('€',symbol)}</span>
-              <input
-                type="number"
-                step="any"
-                placeholder="ex. facture"
-                value={display(val as string)}
-                onChange={(e) => (setter as (v: string) => void)(euros(e.target.value))}
-                className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-mono text-slate-900"
-              />
+              <AmountInput scale={scale} digits={5} value={val as string===''?NaN:Number(val as string)}
+                onValue={n=>(setter as (v:string)=>void)(Number.isFinite(n)?String(n):'')}/>
             </label>
           ))}
         </div>
@@ -269,7 +250,7 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
         </div>
       )}
 
-      {mode === 'tempo' && !tempoComplete ? (
+      {!valid?<p role="alert">Vérifiez la puissance, les tarifs et les durées de 0 à 24 heures.</p>:mode === 'tempo' && !tempoComplete ? (
         <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
           Saisissez les 6 tarifs Tempo exacts de votre contrat EDF pour obtenir la moyenne pondérée annuelle (300 j Bleus / 43 j Blancs / 22 j Rouges).
         </div>
@@ -280,7 +261,7 @@ export default function FranceEnergySimulator({ onApply }: { onApply?: (price: n
               Tarif moyen pondéré
             </div>
             <div className="font-mono text-xl font-extrabold text-slate-900 mt-1">
-              {cost(weightedRateEurKwh,4)}/kWh
+              {cost(weightedRateEurKwh,5)}/kWh
               {onApply && <button type="button" className="block text-xs underline" disabled={!kw || !effectiveHoursPerDay}
                 onClick={() => onApply(weightedRateEurKwh, effectiveHoursPerDay)}>Appliquer ce tarif et ces horaires</button>}
             </div>

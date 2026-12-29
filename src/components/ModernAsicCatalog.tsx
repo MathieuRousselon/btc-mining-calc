@@ -64,7 +64,7 @@ export default function Catalog(){
         <figcaption className="text-xs mt-1">Une des six cartes, modèle illustratif · <Link className="underline" href="/sources#photo">Jacek Halicki, CC BY-SA 4.0</Link></figcaption>
       </figure>}
       <dl>{Object.entries(specs(m)).map(([k,v])=><div key={k} className="below"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      {m.priceNote&&<small>{m.priceNote} {m.id.startsWith('rig-')&&<Link className="underline" href="/sources#budgets">Conversion</Link>}</small>}
+      {m.priceNote&&<small>{m.priceNote} {m.id.startsWith('rig-')&&<Link className="underline" href="/sources#budgets">Méthode</Link>}</small>}
       <label className="check"><input type="checkbox" disabled={ids.length>=4&&!ids.includes(m.id)} checked={ids.includes(m.id)} onChange={e=>select(e.target.checked?[...ids,m.id]:ids.filter(i=>i!==m.id))}/> Comparer</label>
       <Link prefetch={false} className="action" href={'/?coin='+m.coin+'&asic='+m.id}>Simuler avec cette machine <ArrowUpRight size={16}/></Link>
     </article>)}</div>

@@ -1,3 +1,5 @@
+'use client';
+import {useMoney} from './Preferences';
 import { LiveMarketSnapshot } from '@/lib/liveMarket';
 
 interface Props {
@@ -5,7 +7,10 @@ interface Props {
 }
 
 export default function OutdatedDataBanner({ market }: Props) {
-  const formattedDate = new Date(market.updatedAt).toLocaleString('fr-FR', {
+  const {network,now,offline}=useMoney();
+  const recent=network?!offline&&network.liveStatus.BTC&&now-network.quoteTimes.BTC!<300000:
+    market.isLive&&!offline&&now-Date.parse(market.updatedAt)<300000;
+  const formattedDate = new Date(network?.quoteTimes.BTC??market.updatedAt).toLocaleString('fr-FR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -15,7 +20,7 @@ export default function OutdatedDataBanner({ market }: Props) {
   });
 
   return <p className="text-sm" role="status">
-    {market.isLive?'Relevé réseau':market.btcPriceUSD?'Cours en cache ou réseau incomplet':'Cours indisponible'} · {formattedDate} (Paris)
-    {!market.isLive&&<> · {market.warnings.join(' ')} Vérifiez les valeurs avant de simuler.</>}
+    {network?.btcSource??market.source} · {recent?'Relevé réseau':network||market.btcPriceUSD?'Cours en cache ou réseau incomplet':'Cours indisponible'} · {formattedDate} (Paris)
+    {!recent&&<> · {!network&&market.warnings.join(' ')} Vérifiez les valeurs avant de simuler.</>}
   </p>;
 }

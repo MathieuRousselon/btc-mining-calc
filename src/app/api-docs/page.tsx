@@ -22,7 +22,7 @@ export default function ApiDocsPage() {
             GET /api/v1/rates
           </h1>
           <p className="text-xs text-slate-600">
-            Renvoie les mesures du réseau Bitcoin (cache de deux minutes et indicateur <code className="font-mono">isLive</code>) ainsi que les références tarifaires France.
+            Renvoie les mesures du réseau Bitcoin (cache d’une minute et indicateur <code className="font-mono">isLive</code>) ainsi que les références tarifaires France.
           </p>
         </header>
 

@@ -8,6 +8,7 @@ import {
   dailyBtcFromSha256,
 } from '@/lib/miningMath';
 import { RESOURCES } from '@/config/resources';
+import AmountInput from './AmountInput';
 import ShareSimButton from '@/components/ShareSimButton';
 
 interface Props {
@@ -34,20 +35,21 @@ export default function MinerVsDcaTool({
   initialHwCostUSD = '3000',
   initialHalving = true,
 }: Props) {
-  const {unit,factor,amount}=useMoney();
-  const display=(v:string)=>v===''?'':Number((+v*factor).toFixed(8));
-  const dollars=(v:string)=>v===''?'':String(+v/factor);
+  const {unit,factor,amount,network}=useMoney();
   const [hwCostUSD, setHwCostUSD] = useState(initialHwCostUSD);
   const [hashrateTH, setHashrateTH] = useState(initialHashrateTH);
   const [watts, setWatts] = useState(initialWatts);
   const [kwhUSD, setKwhUSD] = useState(initialKwhUSD);
-  const [poolFeePct, setPoolFeePct] = useState(snapshot.fee ?? '1');
+  const [poolFeePct, setPoolFeePct] = useState(snapshot.fee ?? '1.5');
   const [horizonMonths, setHorizonMonths] = useState(snapshot.months ?? '36');
   const [includeHalving2028, setIncludeHalving2028] = useState(initialHalving);
   const [diffGrowthPct, setDiffGrowthPct] = useState(snapshot.growth ?? '15');
-  const [btcStartUSD, setBtcStartUSD] = useState(snapshot.start ?? String(initialBtcPriceUSD ?? ''));
-  const [btcEndUSD, setBtcEndUSD] = useState(snapshot.end ?? String(initialBtcPriceUSD ?? ''));
-  const [difficultyStr, setDifficultyStr] = useState(snapshot.diff ?? String(initialDifficulty ?? ''));
+  const [btcStartUSDOverride, setBtcStartUSD] = useState<string|null>(null);
+  const btcStartUSD=btcStartUSDOverride??snapshot.start ?? String(network?.btcPriceUSD ?? initialBtcPriceUSD ?? '');
+  const [btcEndUSDOverride, setBtcEndUSD] = useState<string|null>(null);
+  const btcEndUSD=btcEndUSDOverride??snapshot.end ?? String(network?.btcPriceUSD ?? initialBtcPriceUSD ?? '');
+  const [difficultyStrOverride, setDifficultyStr] = useState<string|null>(null);
+  const difficultyStr=difficultyStrOverride??snapshot.diff ?? String(network?.difficulty ?? initialDifficulty ?? '');
 
   const numHw = Number(hwCostUSD) || 0;
   const numHash = Number(hashrateTH) || 0;
@@ -59,8 +61,8 @@ export default function MinerVsDcaTool({
   const numStart = Number(btcStartUSD) || 0;
   const numEnd = Number(btcEndUSD) || numStart;
   const numDiff = Number(difficultyStr) || 0;
-  const reward = Number(snapshot.reward ?? initialBlockRewardBTC ?? 3.125);
-  const height = Number(snapshot.height ?? initialBlockHeight ?? 0);
+  const reward = Number(snapshot.reward ?? network?.blockReward ?? initialBlockRewardBTC ?? 3.125);
+  const height = Number(snapshot.height ?? network?.blockHeight ?? initialBlockHeight ?? 0);
 
   const ready = [hwCostUSD, hashrateTH, watts, kwhUSD, poolFeePct, horizonMonths, btcStartUSD, btcEndUSD, difficultyStr]
     .every(x => typeof x === 'string' && x.trim() && Number.isFinite(Number(x)) && Number(x) >= 0 && Number(x) < 1e30)
@@ -123,13 +125,8 @@ export default function MinerVsDcaTool({
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Prix machine ({unit})</span>
-          <input
-            type="number"
-            min="0"
-            value={display(hwCostUSD)}
-            onChange={(e) => setHwCostUSD(dollars(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-          />
+          <AmountInput scale={factor} digits={2} value={hwCostUSD===''?NaN:Number(hwCostUSD)}
+            onValue={n=>setHwCostUSD(Number.isFinite(n)?String(n):'')}/>
         </label>
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Hashrate (TH/s)</span>
@@ -154,43 +151,25 @@ export default function MinerVsDcaTool({
         </label>
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Électricité ({unit}/kWh)</span>
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={display(kwhUSD)}
-            onChange={(e) => setKwhUSD(dollars(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-          />
+          <AmountInput scale={factor} digits={5} value={kwhUSD===''?NaN:Number(kwhUSD)}
+            onValue={n=>setKwhUSD(Number.isFinite(n)?String(n):'')}/>
         </label>
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Cours BTC départ ({unit})</span>
-          <input
-            type="number"
-            min="1"
-            placeholder="Ex: cours"
-            value={display(btcStartUSD)}
-            onChange={(e) => setBtcStartUSD(dollars(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-          />
+          <AmountInput scale={factor} digits={2} value={btcStartUSD===''?NaN:Number(btcStartUSD)}
+            onValue={n=>setBtcStartUSD(Number.isFinite(n)?String(n):'')}/>
         </label>
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Cours BTC fin de période ({unit})</span>
-          <input
-            type="number"
-            min="1"
-            placeholder="Ex: cours cible"
-            value={display(btcEndUSD)}
-            onChange={(e) => setBtcEndUSD(dollars(e.target.value))}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
-          />
+          <AmountInput scale={factor} digits={2} value={btcEndUSD===''?NaN:Number(btcEndUSD)}
+            onValue={n=>setBtcEndUSD(Number.isFinite(n)?String(n):'')}/>
         </label>
         <label className="space-y-1">
           <span className="font-semibold text-slate-700">Difficulté réseau</span>
           <input
             type="number"
             min="1"
-            placeholder="Cours du relevé"
+            step="any" placeholder="Difficulté du relevé"
             value={difficultyStr}
             onChange={(e) => setDifficultyStr(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-900"
@@ -262,7 +241,7 @@ export default function MinerVsDcaTool({
                     : 'bg-rose-50 border-rose-200 text-rose-900'
               }`}
             >
-              Amortissement machine instantané (hors hausse de difficulté &amp; revente) : {roiInfo.label}
+              Amortissement estimé au cours initial (hors hausse de difficulté &amp; revente) : {roiInfo.label}
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">

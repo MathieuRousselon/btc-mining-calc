@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { AsicMiner, CoinId, CountryData, NetworkData, TariffType } from '@/types/mining';
 import { COINS } from '@/data/coins';
 import { calculateMiningProfitability } from '@/lib/calculator';
+import AmountInput from './AmountInput';
+import { SITE_CONFIG } from '@/config/brand';
 import { useMoney } from './Preferences';
 import { Bitcoin, Cpu, Globe2, Zap, Settings2, Copy, ChevronDown, Wallet, Clock3, Gauge, TrendingUp, Receipt, ArrowUpRight, CircleHelp } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -41,7 +43,16 @@ function formatCompactExact(value: number, suffix = ''): string {
   return `${value.toFixed(2).replace('.', ',')} ${suffix}`.trim();
 }
 
-export default function MiningCalculator({ asics, countries, network, view }: Props) {
+export default function MiningCalculator(props:Omit<Props,'network'>&{network:NetworkData|null}){
+  const {network}=useMoney();
+  const current=network??props.network;
+  if(!current)return <section className="wrap page"><h2>Réseau indisponible</h2>
+    <p role="status">Les calculs sont suspendus faute de données Bitcoin vérifiables. Nouvel essai automatique dans une minute.</p>
+    <Link href="/outils">Saisir vos hypothèses manuellement</Link> · <Link href="/materiel">Voir le matériel</Link></section>;
+  return <Calculator {...props} network={current}/>;
+}
+
+function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
   const [selectedCoin, setSelectedCoin] = useState<CoinId>('BTC');
   const [selectedCountryCode, setSelectedCountryCode] = useState<string>('FR');
   const [countrySearch, setCountrySearch] = useState<string>('');
@@ -63,10 +74,10 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
   const [useHeatRecovery, setUseHeatRecovery] = useState<boolean>(false);
   const [legalOnly,setLegalOnly]=useState(false);
   const [positive,setPositive]=useState(false);
-  const {amount,unit,factor}=useMoney();
+  const {amount,unit,factor,currency,now,offline}=useMoney();
   const map=view==='map';
 
-  const [liveNetwork, setLiveNetwork] = useState<NetworkData>(network);
+
   const [months, setMonths] = useState(6);
   const [rate, setRate] = useState(0);
   const [efficiency, setEfficiency] = useState(80);
@@ -98,7 +109,6 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
   };
 
   const handleTariffChange = (type: TariffType) => {
-    setHours(24);
     setTariffType(type);
     const found = countries.find((c) => c.code === selectedCountryCode);
     if (found) {
@@ -114,17 +124,16 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     const number = (key: string, fallback: number, max: number) => {
       const raw = query.get(key);
       const value = Number(raw);
-      if (['hw','fee','kwh'].includes(key) && raw !== null && (!raw.trim() || !Number.isFinite(value) || value<0 || value>max)) return NaN;
+      if (raw !== null && (!raw.trim() || !Number.isFinite(value) || value<0 || value>max)) return NaN;
       return raw && Number.isFinite(value) && value >= 0 && value <= max ? value : fallback;
     };
     const industrial = query.get('tariff') === 'industrial';
     const restore = setTimeout(() => {
       if (country) setSelectedCountryCode(country.code);
-      if (machine) {
-        setSelectedCoin(machine.coin);
-        setSelectedAsicId(machine.id);
-        setCustomHardwarePrice(number('hw', machine.priceUSD, 1e9));
-      }
+      const model=machine??asics.find(m=>m.coin===query.get('coin')?.toUpperCase())??asics[0];
+      setSelectedCoin(model.coin);
+      setSelectedAsicId(model.id);
+      setCustomHardwarePrice(number('hw',model.priceUSD,1e9));
       setTariffType(industrial ? 'industrial' : 'residential');
       const local = country ?? countries[0];
       setCustomKwhPrice(number('kwh', industrial ? local.industrialKwhUSD : local.residentialKwhUSD, 100));
@@ -132,21 +141,12 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
       setPoolMode(query.get('mode') === 'solo' ? 'solo' : query.get('mode') === 'zero' ? 'zero' : 'standard');
       setPoolFeePercent(['zero','solo'].includes(query.get('mode') || '') ? 0 : number('fee', 1.5, 10));
       setUseHeatRecovery(query.get('heat') === '1');
-      setHours(number('hours', 24, 24) || 24);
+      setHours(number('hours', 24, 24));
       setMonths(number('months', 6, 12));
       setRate(number('rate', 0, 100));
       setEfficiency(number('eff', 80, 100));
     }, 0);
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch('/api/network');
-        if (res.ok) setLiveNetwork(await res.json());
-        else setLiveNetwork(prev => ({ ...prev, sampledAt: Date.now(), liveStatus: Object.fromEntries(Object.keys(prev.prices).map(k=>[k,false])) as NetworkData['liveStatus'] }));
-      } catch {
-        setLiveNetwork(prev => ({ ...prev, sampledAt: Date.now(), liveStatus: Object.fromEntries(Object.keys(prev.prices).map(k=>[k,false])) as NetworkData['liveStatus'] }));
-      }
-    }, 60000);
-    return () => { clearTimeout(restore); clearInterval(interval); };
+    return ()=>clearTimeout(restore);
   }, [countries, asics]);
 
   const selectedCountry = useMemo(
@@ -161,10 +161,14 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
 
   const coinConfig = COINS[selectedCoin];
   const currentBlockReward = liveNetwork.blockRewards?.[selectedCoin] || coinConfig.blockReward;
-  const isCoinLive = liveNetwork.liveStatus?.[selectedCoin] ?? false;
   const quoteTime = liveNetwork.quoteTimes[selectedCoin];
-  const timestamp=quoteTime ? new Date(quoteTime).toISOString().slice(0,16).replace('T',' ')+' UTC' : 'source indisponible';
-  const source = selectedCoin === 'BTC' ? liveNetwork.btcSource : 'CoinGecko';
+  const timestamp=quoteTime ? new Date(quoteTime).toISOString().slice(0,16).replace('T',' ')+' UTC' : 'cours de référence non daté';
+  const source = selectedCoin === 'BTC' ? liveNetwork.btcSource : quoteTime?'CoinGecko':'Référence du simulateur';
+  const cached=offline||!!(quoteTime && now-quoteTime>=300000);
+  const isCoinLive=!!quoteTime && !cached && liveNetwork.liveStatus[selectedCoin];
+  const status=!quoteTime?'Estimation sans cours daté':cached?'En cache':isCoinLive?'Relevé':'Estimation partielle';
+  const stamp=quoteTime??liveNetwork.sampledAt;
+  const label=new Date(stamp).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'});
   const isSoloMining = poolMode === 'solo';
 
   const handleCountryChange = (code: string) => {
@@ -183,7 +187,7 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     poolFeePercent, isSoloMining, useHeatRecovery, heatCreditPerKwhUSD, hoursPerDay,
     customHardwarePriceUSD: customHardwarePrice,
   }), [poolFeePercent, isSoloMining, useHeatRecovery, heatCreditPerKwhUSD, hoursPerDay, customHardwarePrice]);
-  const valid = hoursPerDay > 0 && hoursPerDay <= 24 && (!useHeatRecovery || (months>=0 && months<=12 && rate>=0 && rate<=100 && efficiency>=0 && efficiency<=100)) && validBudget(customHardwarePrice, poolFeePercent, quantity, customKwhPrice);
+  const valid = hoursPerDay >= 0.01 && hoursPerDay <= 24 && (!useHeatRecovery || (months>=0 && months<=12 && rate>=0 && rate<=100 && efficiency>=0 && efficiency<=100)) && validBudget(customHardwarePrice, poolFeePercent, quantity, customKwhPrice);
   const result = valid ? calculateMiningProfitability(selectedAsic, customKwhPrice, quantity, liveNetwork, options) : null;
 
   const savings = result && poolMode === 'standard'
@@ -202,13 +206,30 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     catch { setShare(url.href); }
   };
 
+  const copyRecord=async()=>{
+    if(!result)return;
+    const record=[
+      SITE_CONFIG.name+' · Simulation du '+new Date().toISOString(),
+      selectedCountry.name+' · '+quantity+' × '+selectedAsic.name+' · '+hoursPerDay+' h/j',
+      status+' · '+source+' · '+timestamp,
+      'Solde mensuel hors achat · '+amount(result.monthlyProfitUSD),
+      'Année 1 après achat · '+amount(result.netProfitAfter1YearUSD),
+      'Valeurs exactes du calcul (montants de base en USD)',
+      JSON.stringify({
+        currency,factor,tariffType,mode:poolMode,quantity,machine:selectedAsic,customKwhPrice,options,
+        heat:{months,efficiency,rateEUR:rate},network:liveNetwork,result
+      },null,2)
+    ].join('\n');
+    try{await navigator.clipboard.writeText(record);setShare('Copie datée enregistrée dans le presse-papiers');}
+    catch{setShare(record);}
+  };
   const totalWatts = selectedAsic.powerWatts * quantity;
 
 
-  const market=<div className="quote" title={source+' · '+timestamp}>
+  const market=<div className="quote" aria-live="polite" aria-atomic="true" title={source+' · '+timestamp}>
     <span className="coin">{selectedCoin==='BTC'?<Bitcoin size={15}/>:selectedCoin[0]}</span>
     <b>{selectedCoin}</b> {amount(liveNetwork.prices[selectedCoin],liveNetwork.prices[selectedCoin]<1?6:2)}
-    <small>{isCoinLive && quoteTime ? new Date(quoteTime).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+' Paris':'Estimation'}</small>
+    <small>{status} · {source} · {!quoteTime&&'calcul du '}{label} Paris</small>
   </div>;
   const countrySelect=<label><span><Globe2/>Pays</span>
     <select value={selectedCountryCode} onChange={e=>handleCountryChange(e.target.value)}>
@@ -224,8 +245,11 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     <option value="residential">Résidentiel</option><option value="industrial">Industriel</option></select></label>;
   function field(label:string,value:number,set:(n:number)=>void,suffix:string,max:number,min=0,scale=1,step='any'){
     return <label><span>{label}</span><div className="number">
-      <input type="number" step={step} min={min} max={max*scale} required aria-label={label+' '+suffix}
-        value={Number.isFinite(value)?Number((value*scale).toFixed(8)):''} onChange={e=>set(e.target.valueAsNumber/scale)}/>
+      {suffix.includes(unit)?<AmountInput aria-label={label+' '+suffix} required
+        aria-invalid={!Number.isFinite(value)||value<min||value>max} scale={scale}
+        value={value} digits={suffix.includes('/kWh')?5:2} onValue={set}/>:
+        <input type="number" inputMode={step==='1'?'numeric':'decimal'} step={step} min={min} max={max} required aria-label={label+' '+suffix}
+          value={Number.isFinite(value)?value:''} onChange={e=>set(e.target.valueAsNumber)}/>}
       <small>{suffix}</small></div></label>;
   }
   const advanced=<details className="fold" open={view==='advanced'||undefined}>
@@ -249,7 +273,7 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
     <h2>Votre installation</h2>
     <div className="pair">{coinSelect}{countrySelect}</div>
     {machineSelect}
-    <div className="spec">{selectedAsic.hashrate} {coinConfig.hashrateUnit} <span>·</span> {selectedAsic.powerWatts} W <span>·</span> {coinConfig.algorithm}
+    <div className="spec">{selectedAsic.hashrate.toLocaleString('fr-FR')} {coinConfig.hashrateUnit} <span>·</span> {selectedAsic.powerWatts.toLocaleString('fr-FR')} W <span>·</span> {coinConfig.algorithm}
       <Link href="/materiel">Comparer <ArrowUpRight/></Link>
     </div>
     {field('Prix de l’électricité',customKwhPrice,setCustomKwhPrice,unit+'/kWh',100,0,factor)}
@@ -257,7 +281,7 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
       {field('Quantité',quantity,setQuantity,'',50,1,1,'1')}</div>
     {selectedCountry.legalStatus!=='legal' && <p className="caution">Restrictions signalées. Vérifiez la réglementation locale.</p>}
     {selectedAsic.id.startsWith('rig-')||selectedAsic.id==='ryzen-9-7950x'
-      ? <small>Budget indicatif pour une configuration comparable. <Link className="underline" href="/sources#budgets">Méthode</Link></small>
+      ? <small>Budget indicatif. {selectedAsic.id.startsWith('rig-')&&'Consommation des six cartes seules, hors plateforme.'} <Link className="underline" href="/sources#budgets">Méthode</Link></small>
       : null}
     {advanced}
   </section>;
@@ -272,15 +296,16 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
       <small>{source} · {timestamp} · {isCoinLive?'Dernier relevé disponible':'Données partielles ou estimées'}</small>
       <p>Production après frais · {result.dailyCoins.toFixed(8)} {selectedCoin}/j {result.dailySecondaryCoins!==undefined && <>+ {result.dailySecondaryCoins.toFixed(5)} DOGE à {amount(liveNetwork.dogePriceUSD,4)}</>}</p>
       <p>Récompense · {currentBlockReward} {selectedCoin} par bloc. Frais de transaction exclus.</p>
-      <p>Difficulté · {formatCompactExact(liveNetwork.difficulties[selectedCoin])}</p>
+      {coinConfig.calcMode==='networkHashrate'?<p>Débit réseau · {formatCompactExact(liveNetwork.networkHashrates[selectedCoin]??0)}H/s</p>:<p>Difficulté · {formatCompactExact(liveNetwork.difficulties[selectedCoin])}</p>}
       {selectedCoin==='BTC' && <p>Réseau · {liveNetwork.networkHashrateEH.toFixed(2)} EH/s. {liveNetwork.remainingBlocks>0 && <>Ajustement estimé dans {liveNetwork.remainingBlocks} blocs ({liveNetwork.difficultyChangePercent.toFixed(2)} %).</>}</p>}
-      <p>Production brute estimée = débit en unités de base × secondes actives × récompense ÷ {coinConfig.calcMode==='networkHashrate'?'débit réseau':'(difficulté × facteur du protocole)'}. Pour Litecoin, la rémunération DOGE est ajoutée.</p>
+      <p>Production brute estimée = débit en unités de base × secondes actives × récompense ÷ {coinConfig.calcMode==='networkHashrate'?'débit réseau × 2 blocs par seconde':'(difficulté × facteur du protocole)'}. Pour Litecoin, la rémunération DOGE est ajoutée.</p>
       <p>Revenu brut · {amount(result.grossRevenueUSD)}/j. Commission de {poolFeePercent} % · {amount(result.grossRevenueUSD-result.dailyRevenueUSD,4)}/j.</p>
       {savings>0 && <p>Coût des commissions sur six mois · {amount(savings)}</p>}
       <p>Électricité · {energy.toFixed(3)} kWh/j × {amount(customKwhPrice,5)} = {amount(result.dailyPowerCostUSD)}/j.</p>
       <p>Solde mensuel = (revenu après frais − électricité + chaleur valorisée) × 30,4375 jours.</p>
       <p>Seuil de cours · {amount(result.breakEvenCoinPriceUSD)} par {selectedCoin}. Coût net d’électricité · {amount(result.effectiveDailyPowerCostUSD*month)}/mois.</p>
-      <p>Achat · {amount(result.totalHardwareCostUSD)}. Solde estimé après achat sur 365 jours · {amount(result.netProfitAfter1YearUSD)}.</p>
+      <p>Achat · {amount(result.totalHardwareCostUSD)}. Année 1 après achat (365 jours) · {amount(result.netProfitAfter1YearUSD)}.</p>
+      <button className="action" onClick={copyRecord}>Copier le relevé daté</button>
       <small>Hypothèses constantes, hors entretien, pannes, revente et fiscalité. Le délai statique divise le prix du matériel par le solde journalier.</small>
       {selectedCoin==='BTC' && <Link className="accent" href={dca}>Comparer avec l’achat de BTC et intégrer le halving (hors chauffage) →</Link>}
     </div>
@@ -291,13 +316,13 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
         <svg aria-hidden="true" viewBox="0 0 300 180" preserveAspectRatio="none">
           {Array.from({length:22},(_,i)=><path key={i} d={'M0 '+(200+i*4)+' C 130 '+(140-i*7)+', 170 '+(240-i*3)+', 320 '+(5+i*7)}/>)}
         </svg>
-        <div>Bénéfice net mensuel estimé</div>
+        <div>{result.monthlyProfitUSD<0?'Perte mensuelle estimée · hors achat':'Solde mensuel hors achat'}</div>
         <output aria-live="polite">{amount(result.monthlyProfitUSD)}</output>
-        <small>{amount(result.dailyProfitUSD)} / jour · {amount(result.yearlyProfitUSD)} / an</small>
+        <small>{amount(result.dailyProfitUSD)} / jour · {amount(result.yearlyProfitUSD)} / an hors achat</small>
       </div>
       <div className="body">
         {isSoloMining && <p className="caution">Sans bloc, la facture reste de {amount(result.dailyPowerCostUSD*month)}. Chance mensuelle de trouver un bloc · {(-Math.expm1(-result.expectedBlocksPerDay*month)*100).toPrecision(3)} %. Moyenne · {result.soloBlockDays?.toLocaleString('fr-FR')} jours.
-          {selectedCoin==='BTC' && <> Probabilité par bloc · {(selectedAsic.hashrate*quantity/(liveNetwork.networkHashrateEH*1e6)).toExponential(3)}.</>}</p>}
+          {selectedCoin==='BTC' && <> Probabilité par bloc · {(Math.min(1,selectedAsic.hashrate*quantity*1e12*600/(liveNetwork.difficulty*2**32))).toExponential(3)}.</>}</p>}
         <dl className="stats">
           <div><dt><TrendingUp/>Revenus après frais</dt><dd>{amount(result.dailyRevenueUSD*month)}</dd></div>
           <div><dt><Zap/>Facture électrique</dt><dd>{amount(result.dailyPowerCostUSD*month)}</dd></div>
@@ -322,8 +347,9 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
       <div className="filters">{coinSelect}{machineSelect}{tariff}{countrySelect}</div>
       {valid && <WorldMap countries={countries} selectedAsic={selectedAsic} network={liveNetwork} selectedPrice={customKwhPrice}
         quantity={quantity} options={options} selectedCode={selectedCountryCode} tariffType={tariffType} onSelectCountry={handleCountryChange}/>}
-      {valid && <div className="heading"><b>{selectedCountry.name} · {amount(customKwhPrice,4)}/kWh · {amount(result!.monthlyProfitUSD)}/mois</b>
+      {valid && <div className="heading"><b>{selectedCountry.name} · {amount(customKwhPrice,5)}/kWh · {amount(result!.monthlyProfitUSD)}/mois</b>
         <Link className="accent" href={'/pays/'+selectedCountryCode.toLowerCase()+'?'+params}>Voir la fiche →</Link></div>}
+      {field('Quantité',quantity,setQuantity,'',50,1,1,'1')}
       {advanced}
     </section>
     <section className="panel stack"><h2>Classement · {list.length} pays</h2>
@@ -333,16 +359,18 @@ export default function MiningCalculator({ asics, countries, network, view }: Pr
       <small>{quantity} × {selectedAsic.name} · {hoursPerDay} h/j. Restrictions indicatives à vérifier localement.</small>
       {list.slice(0,showAllCountries?undefined:10).map(({c,price,profit},i)=><Link className="ranking" key={c.code} prefetch={false} href={'/pays/'+c.code.toLowerCase()+'?'+simulation(c.code,price)}>
         <b>{i+1}. {c.name}{c.legalStatus!=='legal' && <small className="caution"> · Restrictions possibles</small>}</b>
-        <span>{amount(price,4)}/kWh</span><strong>{amount(profit)}/mois</strong><ArrowUpRight/></Link>)}
+        <span>{amount(price,5)}/kWh</span><strong>{amount(profit)}/mois</strong><ArrowUpRight/></Link>)}
       {list.length>10 && <button className="action" onClick={()=>setShowAllCountries(!showAllCountries)}>{showAllCountries?'Voir les 10 premiers':'Voir tous les pays'}</button>}
-      <Link className="accent" href={'/?'+params}>Reprendre dans le simulateur →</Link>
+      {valid?<Link className="accent" href={'/?'+params}>Reprendre dans le simulateur →</Link>:<p role="alert">Vérifiez les paramètres de la simulation.</p>}
     </section></main>;
   return <div id="calcul" className={view==="home"?"wrap page":undefined}>
     <div className="heading">{view==='home'?<h1>Simulateur de minage</h1>:<h2>Simulation avancée</h2>}{market}</div>
     <div className="workspace">{controls}{results}</div>
     <div className="below">
-      <Link href={'/carte?'+params}><Globe2/>Comparer les pays</Link>
-      <button disabled={!valid} onClick={copySimulation}><Copy/>Copier la simulation</button>
-    </div><p role="status" className="break-all">{share}</p>
+      {valid&&<Link href={'/carte?'+params}><Globe2/>Comparer les pays</Link>}
+      <button disabled={!valid} onClick={copySimulation}><Copy/>Partager mes paramètres</button>
+    </div>
+    <small>Le lien actualise les cours et la difficulté à l’ouverture. Pour conserver les chiffres, copiez le relevé daté dans les détails.</small>
+    <p role="status" className="break-all whitespace-pre-wrap">{share}</p>
   </div>;
 }

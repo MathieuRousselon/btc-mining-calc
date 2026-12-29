@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:browser": "node tests/audit.browser.mjs",
     "test": "node --test tests/feedback.test.mjs tests/mining.test.mjs pool-service/registry.test.mjs"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@types/topojson-specification": "^1.0.5",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

@@ -18,23 +18,31 @@ export function calculateMiningProfitability(
       || options.poolFeePercent > 10 || (options.customHardwarePriceUSD ?? asic.priceUSD) < 0) throw new RangeError('Paramètres invalides');
   const coinConfig = COINS[asic.coin];
   const totalHashrateBase = asic.hashrate * coinConfig.unitMultiplier * quantity;
-  const hours = Math.min(24, Math.max(0, options.hoursPerDay ?? 24));
+  const hours = options.hoursPerDay ?? 24;
+  if (!(hours >= 0 && hours <= 24) || !Number.isFinite(totalHashrateBase) || totalHashrateBase <= 0 ||
+      !Number.isFinite(asic.powerWatts) || asic.powerWatts <= 0 ||
+      (options.useHeatRecovery && !(Number.isFinite(options.heatCreditPerKwhUSD) && options.heatCreditPerKwhUSD>=0)))
+    throw new RangeError('Puissance, horaires ou récupération invalides');
   const secondsPerDay = hours * 3600;
   const currentPriceUSD = network.prices[asic.coin];
-  const currentBlockReward = network.blockRewards?.[asic.coin] || coinConfig.blockReward;
+  const currentBlockReward = network.blockRewards?.[asic.coin] ?? coinConfig.blockReward;
   const effectiveFee = options.isSoloMining ? 0 : options.poolFeePercent / 100;
 
+  if (!(currentPriceUSD>0 && currentBlockReward>=0 && Number.isFinite(currentPriceUSD) && Number.isFinite(currentBlockReward)))
+    throw new RangeError('Cours ou récompense indisponible');
   let rawDailyCoins = 0;
   let expectedBlocksPerDay = 0;
 
   if (coinConfig.calcMode === 'networkHashrate') {
     const netHash = network.networkHashrates?.[asic.coin] || coinConfig.defaultNetworkHashrate;
     const share = totalHashrateBase / netHash;
-    const blocksPerDay = secondsPerDay;
+    // Alephium Danube : 16 chaînes, un bloc par chaîne toutes les 8 s.
+    const blocksPerDay = secondsPerDay * 16 / 8;
     rawDailyCoins = share * currentBlockReward * blocksPerDay;
     expectedBlocksPerDay = share * blocksPerDay;
   } else {
     const currentDifficulty = network.difficulties?.[asic.coin];
+    if (!Number.isFinite(currentDifficulty) || currentDifficulty<=0) throw new RangeError('Difficulté indisponible');
     rawDailyCoins =
       (totalHashrateBase * currentBlockReward * secondsPerDay) /
       (currentDifficulty * coinConfig.difficultyFactor);

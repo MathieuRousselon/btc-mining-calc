@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!next.config.ts
+!public/
+!public/**
+!tsconfig.json

@@ -15,6 +15,10 @@ export async function getMaintenanceState(): Promise<MaintenanceState> {
     process.env.MAINTENANCE_MESSAGE ||
     'Maintenance technique en cours : mise à jour de nos nœuds Stratum V2 et de nos flux réseau. Retour très rapide.';
 
+  if (process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify') {
+    return { enabled: process.env.NEXT_PUBLIC_MAINTENANCE === "true", message: defaultMsg, updatedAt: new Date().toISOString() };
+  }
+
   try {
     const raw = await fs.readFile(MAINT_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as MaintenanceState;

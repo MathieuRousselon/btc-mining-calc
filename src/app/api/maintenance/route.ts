@@ -17,6 +17,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify') {
+    return new NextResponse(null, {status: 405, headers: {Allow: 'GET, OPTIONS'}});
+  }
   const expectedSecret = process.env.ADMIN_SECRET;
   const authHeader = req.headers.get('x-admin-secret');
 

@@ -6,10 +6,10 @@ import Feedback from './Feedback';
 export default function Footer(){
   return <footer className="foot"><div className="wrap">
     <nav aria-label="Ressources">
-      <Link href="/securite">Sécurité</Link><Link href="/api-docs">Documentation API</Link>
-      <Link href="/sources">Sources et tarifs</Link><Link href="/mentions-legales">Mentions légales</Link>
-      {poolsEnabled && <Link href="/pools">Pools</Link>}
-      <Link href="/mentions-legales#contact">Contact</Link><Feedback/>
+      <Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/securite">Sécurité</Link><Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/api-docs">Documentation API</Link>
+      <Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/sources">Sources et tarifs</Link><Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/mentions-legales">Mentions légales</Link>
+      {poolsEnabled && <Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/pools">Pools</Link>}
+      <Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/mentions-legales#contact">Contact</Link><Feedback/>
     </nav>
     <p>{SITE_CONFIG.shortName} · Estimations indicatives, sans conseil financier. Données de <a href="https://docs.coingecko.com/reference/introduction" rel="noreferrer">CoinGecko</a> et mempool.space.</p>
   </div></footer>;

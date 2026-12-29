@@ -13,9 +13,9 @@ export default function Navbar(){
   const {dark,currency,rate,switchTheme,switchCurrency}=useMoney();
   return <header className="mast" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);document.getElementById('menu')?.focus();}}}>
     <div className="wrap bar">
-      <Link href="/" className="logo" onClick={()=>setOpen(false)}><i><Pickaxe size={21}/></i>{SITE_CONFIG.shortName}</Link>
+      <Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} href="/" className="logo" onClick={()=>setOpen(false)}><i><Pickaxe size={21}/></i>{SITE_CONFIG.shortName}</Link>
       <nav id="mainnav" className={open?'expanded':''} aria-label="Navigation principale">
-        {links.map(([href,title])=><Link key={href} href={href} aria-current={path===href?'page':undefined} onClick={()=>setOpen(false)}>{title}</Link>)}
+        {links.map(([href,title])=><Link prefetch={process.env.NEXT_PUBLIC_HOST_PLATFORM === 'netlify' ? false : null} key={href} href={href} aria-current={path===href?'page':undefined} onClick={()=>setOpen(false)}>{title}</Link>)}
       </nav>
       <div className="actions">
         <button title="Changer de devise" aria-label="Changer de devise EUR ou USD" className="switch" disabled={!rate} onClick={switchCurrency}>{currency}</button>

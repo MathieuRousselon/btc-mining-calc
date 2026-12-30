@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { SITE_CONFIG } from '@/config/brand';
+import { platform, SITE_CONFIG } from '@/config/brand';
 import { buildWebsiteJsonLd } from '@/lib/seoSchemas';
 import './globals.css';
 
@@ -52,10 +52,10 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.description,
   },
   robots: {
-    index: true,
+    index: process.env.NEXT_PUBLIC_NOINDEX !== 'true',
     follow: true,
     googleBot: {
-      index: true,
+      index: process.env.NEXT_PUBLIC_NOINDEX !== 'true',
       follow: true,
       'max-snippet': -1,
       'max-image-preview': 'large',
@@ -91,7 +91,7 @@ export default function RootLayout({
         <div className="flex-1" id="contenu" tabIndex={-1}>{children}</div>
         <Footer />
         </Preferences>
-        <Audience />
+        {platform === 'vercel' && <Audience />}
       </body>
     </html>
   );

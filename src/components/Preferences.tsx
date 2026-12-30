@@ -43,7 +43,7 @@ export function Preferences({children}:{children:ReactNode}) {
       pending=true;
       setNow(Date.now());
       try{
-        const response=await fetch('/api/network',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+        const response=await fetch('/api/network',{signal:AbortSignal.timeout(12000)});
         if(!response.ok) throw Error();
         const data:NetworkData=await response.json();
         if(!([data.btcPriceUSD,data.btcPriceEUR,data.sampledAt,data.quoteTimes?.BTC,data.networkHashrateEH,
@@ -70,7 +70,10 @@ export function Preferences({children}:{children:ReactNode}) {
       await refresh();
     }
     void init();
-    const timer=setInterval(refresh,60000);
+    const timer=setInterval(()=>{
+      // Les pages documentaires n'affichent pas de cours en temps réel.
+      if (!['/mentions-legales','/sources','/securite','/api-docs','/maintenance'].includes(location.pathname)) resume();
+    },60000);
     function resume(){if(!document.hidden)void refresh();}
     document.addEventListener('visibilitychange',resume);
     return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',resume);};

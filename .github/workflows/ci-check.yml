@@ -36,6 +36,8 @@ jobs:
             exit 1
           fi
 
+      - run: npm test
+
       - name: TypeScript type check
         run: npx tsc --noEmit
 
@@ -44,5 +46,7 @@ jobs:
 
       - name: Production build
         env:
-          NEXT_PUBLIC_SITE_URL: https://btc-mining-calc.vercel.app
-        run: npm run build
+          NEXT_PUBLIC_SITE_URL: https://hashuneo.netlify.app
+          NEXT_PUBLIC_HOST_PLATFORM: netlify
+          CONTEXT: production
+        run: node scripts/build-netlify.mjs

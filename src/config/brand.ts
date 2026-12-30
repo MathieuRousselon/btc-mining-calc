@@ -1,5 +1,6 @@
 // Ces deux variables publiques sont intégrées lors de la compilation Next.js.
-const name = process.env.NEXT_PUBLIC_BRAND_NAME?.trim() || 'MiningCalc';
+export const platform = process.env.NEXT_PUBLIC_HOST_PLATFORM || 'vercel';
+const name = process.env.NEXT_PUBLIC_BRAND_NAME?.trim() || (platform === 'vercel' ? 'MiningCalc' : 'Hashuneo');
 const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://btc-mining-calc.vercel.app';
 const site = new URL(rawSiteUrl);
 if (!['http:', 'https:'].includes(site.protocol) || site.username || site.password ||

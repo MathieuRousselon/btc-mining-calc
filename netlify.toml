@@ -1,0 +1,11 @@
+[build]
+  command = "node scripts/build-netlify.mjs"
+  publish = ".next"
+  ignore = 'test -n "$CACHED_COMMIT_REF" && test -n "$COMMIT_REF" && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)*.md" ":(exclude)tests/**" ":(exclude).github/**" ":(exclude)pool-service/**"'
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_PUBLIC_HOST_PLATFORM = "netlify"
+  NEXT_TELEMETRY_DISABLED = "1"
+  ALLOW_INDEXING = "false"
+  ENABLE_POOLS = "false"

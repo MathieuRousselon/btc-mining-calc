@@ -14,7 +14,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
-  'Cache-Control': 'public, s-maxage=60',
+  'Cache-Control': 'no-store',
 };
 
 export async function OPTIONS() {
@@ -47,6 +47,11 @@ export async function GET(req: NextRequest) {
         ...country, tariffResidentialUsd: country.residentialKwhUSD, tariffIndustrialUsd: country.industrialKwhUSD,
       } } : {}),
     },
-    { status: 200, headers: CORS_HEADERS }
+    { status: 200, headers: market.isLive && (!countryParam || country) ? {
+      ...CORS_HEADERS,
+      'Cache-Control': 'public, s-maxage=60',
+      'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=60',
+      'Netlify-Vary': 'query=country',
+    } : CORS_HEADERS }
   );
 }

@@ -44,7 +44,7 @@ export default async function OutilsPage({ searchParams }: PageProps) {
   const broken = frozen && ['fee','months','growth','start','end','height','diff','reward','kwh','hw','watts','hashrate','halving']
     .some(k => typeof sp[k] !== 'string' || !sp[k]?.trim() || !Number.isFinite(Number(sp[k])));
   return (
-    <main className="wrap page stack">
+    <main className="wrap page stack" data-tool={tab}>
       <h1>Outils</h1>
       <nav className="tabs" aria-label="Choisir un outil">
         {tabs.map(([id,label])=><Link key={id} href={'/outils?tab='+id} aria-current={tab===id?'page':undefined}>{label}</Link>)}

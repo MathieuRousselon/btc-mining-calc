@@ -1,5 +1,6 @@
 'use client';
 
+import {measure} from '@/lib/measure';
 import { SITE_CONFIG } from '@/config/brand';
 import { useRef, useState, type FormEvent } from 'react';
 
@@ -27,6 +28,7 @@ export default function Feedback({ pool = false }: { pool?: boolean }) {
         body: JSON.stringify({...data,rating:data.rating ? Number(data.rating) : null}),
       });
       if (response.status === 204) {
+        if(data.topic===request) measure('demande_pool');
         setSent(true);
         form.reset();
       } else if (response.status === 400) {

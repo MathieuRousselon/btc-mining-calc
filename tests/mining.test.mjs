@@ -98,7 +98,7 @@ test('Catalogue · prix datés, sources et budgets des configurations', async ()
   for (const m of models) {
     assert.ok(Number.isFinite(m.priceUSD)&&m.priceUSD>0,m.id);
     assert.ok(m.priceSource&&m.priceKind,m.id);
-    assert.equal(new URL(m.affiliateUrl).protocol,'https:');
+    assert.equal(new URL(m.priceSourceUrl).protocol,'https:');
     assert.equal(new Date(m.priceDate).toISOString().slice(0,10),m.priceDate);
   }
   const rigs=models.filter(m=>m.id.startsWith('rig-6x-rtx4070'));

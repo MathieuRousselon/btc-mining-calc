@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '../../../config/brand.ts';
-const topics = ['Avis', 'Suggestion', 'Bug', 'Erreur de calcul', 'Demande de pool'];
+const topics = ['Simulation', 'Avis', 'Suggestion', 'Bug', 'Erreur de calcul', 'Demande de pool'];
 const modes = ['Solo', 'Partagée'];
 const recent: number[] = [];
 
@@ -29,6 +29,9 @@ export async function POST(req: Request) {
   const body = await req.json().catch(()=>null);
   if (!body || body.website || !topics.includes(body.topic)) return status(400);
   const text = typeof body.message === 'string' ? body.message.trim() : '';
+  const vote=body.topic==='Simulation';
+  if(vote && (typeof body.useful!=='boolean' || (body.useful && text) ||
+      text.length>500 || /[\d@]|https?:|www\.|[\p{L}]{24,}/iu.test(text))) return status(400);
   const pool = body.topic === 'Demande de pool';
   const coin = typeof body.coin === 'string' ? body.coin.trim() : '';
   if (pool && (!/^[\p{L}\p{N}][\p{L}\p{N} ._+-]{0,39}$/u.test(coin) || !modes.includes(body.mode))) return status(400);
@@ -36,7 +39,7 @@ export async function POST(req: Request) {
   const power = Number(body.power);
   if (pool && (!/^[\p{L}\p{N} ._()+/-]{1,70}$/u.test(hardware) || !Number.isFinite(power) ||
       power < 0.000001 || power > 1e9 || !['H/s','kH/s','MH/s','GH/s','TH/s','PH/s','EH/s','kSol/s'].includes(body.unit))) return status(400);
-  if (text.length > 1000 || (!pool && !text) || /@|https?:\/\/|discord\.gg\//i.test(text)) return status(400);
+  if (text.length > 1000 || (!vote && !pool && !text) || /@|https?:\/\/|discord\.gg\//i.test(text)) return status(400);
   if (body.rating != null && (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5)) return status(400);
 
   // Limite par instance, sans conserver d’IP ni d’identifiant de visiteur.
@@ -46,6 +49,7 @@ export async function POST(req: Request) {
   recent.push(now);
   const content = [
     '**' + SITE_CONFIG.name + ' · ' + body.topic + '**',
+    vote ? 'Simulation utile ? '+(body.useful?'Oui':'Non') : '',
     pool ? 'Crypto : ' + coin + ' · Mode : ' + body.mode : '',
     pool ? 'Matériel : ' + hardware + ' · ' + power + ' ' + body.unit : '',
     body.topic === 'Avis' && body.rating ? 'Note : ' + body.rating + '/5' : '',

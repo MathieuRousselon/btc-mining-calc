@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import Usefulness from './Usefulness';
+import Offers from './Offers';
+import {measure, permitted} from '@/lib/measure';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { AsicMiner, CoinId, CountryData, NetworkData, TariffType } from '@/types/mining';
 import { COINS } from '@/data/coins';
@@ -223,6 +226,21 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
     try{await navigator.clipboard.writeText(record);setShare('Copie datée enregistrée dans le presse-papiers');}
     catch{setShare(record);}
   };
+  // Un changement volontaire suivi d'un résultat valide, jamais le rendu initial ou le rafraîchissement des cours.
+  const [revision,setRevision]=useState(0);
+  const measured=useRef(0);
+  useEffect(()=>{
+    if(!valid || revision===measured.current || !permitted()) return;
+    function cancel(){if(!permitted())measured.current=revision;}
+    window.addEventListener('audience-choice',cancel);
+    const timer=setTimeout(()=>{
+      if(measured.current===revision)return;
+      measured.current=revision;
+      measure('simulation',{machine:selectedAsic.id});
+    },900);
+    return ()=>{clearTimeout(timer);window.removeEventListener('audience-choice',cancel);};
+  },[revision, valid, selectedAsic.id]);
+
   const totalWatts = selectedAsic.powerWatts * quantity;
 
 
@@ -269,10 +287,11 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
         <FranceEnergySimulator onApply={(price,h)=>{setCustomKwhPrice(price/usdToEur);setHours(h);}}/></details>}
     </div>
   </details>;
-  const controls=<section className="panel stack">
+  const controls=<section className="panel stack" onChangeCapture={()=>{if(permitted()) setRevision(n=>n+1);}}>
     <h2>Votre installation</h2>
     <div className="pair">{coinSelect}{countrySelect}</div>
     {machineSelect}
+    <Offers machine={selectedAsic}/>
     <div className="spec">{selectedAsic.hashrate.toLocaleString('fr-FR')} {coinConfig.hashrateUnit} <span>·</span> {selectedAsic.powerWatts.toLocaleString('fr-FR')} W <span>·</span> {coinConfig.algorithm}
       <Link href="/materiel">Comparer <ArrowUpRight/></Link>
     </div>
@@ -333,6 +352,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
         {result.roiDays && result.roiDays>1460 ? <small>{classifyRoi(result.roiDays).label}</small>:null}
         {selectedCoin==='BTC' && result.roiDays && result.roiDays>days && days>0 ? <Link className="accent" href={dca}>Halving prévu avant amortissement →</Link>:null}
         {details}
+        {!map && <Usefulness key={params} simulation={params}/>}
       </div>
     </section>;
   const list=map && valid ? countries.map(c=>{

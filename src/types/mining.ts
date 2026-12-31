@@ -26,7 +26,7 @@ export interface AsicMiner {
   powerWatts: number;
   priceUSD: number;
   noiseDb?: number;
-  affiliateUrl: string;
+  priceSourceUrl: string;
 }
 
 export interface CountryData {

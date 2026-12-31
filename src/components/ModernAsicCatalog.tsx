@@ -1,5 +1,7 @@
 "use client";
 
+import Offers from './Offers';
+import {useCatalogViews} from './Statistics';
 import {useState} from 'react';
 import Link from 'next/link';
 import {Cpu, ArrowUpRight} from 'lucide-react';
@@ -17,13 +19,14 @@ function specs(m:typeof machines[number]){
     Rendement:(m.powerWatts/m.hashrate).toLocaleString('fr-FR',{maximumSignificantDigits:4})+' J/'+unit.split('/')[0],
     Bruit:m.noiseDb==null?'Non renseigné':m.noiseDb+' dB',
     Prix:<span>{m.priceKind} · <Money usd={m.priceUSD}/></span>,
-    Source:<a className="underline" href={m.affiliateUrl} target="_blank" rel="noopener noreferrer">
+    Source:<a className="underline" href={m.priceSourceUrl} target="_blank" rel="noopener noreferrer">
       {m.priceSource} · {m.priceDate.split('-').reverse().join('/')}
     </a>
   };
 }
 
 export default function Catalog(){
+  const catalog=useCatalogViews();
   const [query,search]=useState('');
   const [coin,filter]=useState('');
   const [limit,power]=useState('');
@@ -56,7 +59,7 @@ export default function Catalog(){
       <small>Comparez les rendements pour un même algorithme et une même unité.</small>
     </section>}
     <p role="status">{result.length} résultat{result.length>1?'s':''} · Montants indicatifs à la date indiquée. Vérifiez la variante, les taxes et la livraison.</p>
-    <div className="catalog">{result.map(m=><article key={m.id} className="panel stack">
+    <div className="catalog" ref={catalog}>{result.map(m=><article key={m.id} data-machine={m.id} className="panel stack">
       <div className="below"><Cpu aria-hidden size={22}/><small>{m.manufacturer} · {m.coin}</small></div>
       <h2>{m.name}</h2>
       {m.id.startsWith('rig-6x-rtx4070-')&&<figure>
@@ -67,6 +70,7 @@ export default function Catalog(){
       {m.priceNote&&<small>{m.priceNote} {m.id.startsWith('rig-')&&<Link className="underline" href="/sources#budgets">Méthode</Link>}</small>}
       <label className="check"><input type="checkbox" disabled={ids.length>=4&&!ids.includes(m.id)} checked={ids.includes(m.id)} onChange={e=>select(e.target.checked?[...ids,m.id]:ids.filter(i=>i!==m.id))}/> Comparer</label>
       <Link prefetch={false} className="action" href={'/?coin='+m.coin+'&asic='+m.id}>Simuler avec cette machine <ArrowUpRight size={16}/></Link>
+      <Offers machine={m}/>
     </article>)}</div>
   </>;
 }

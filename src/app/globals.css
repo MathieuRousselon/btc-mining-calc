@@ -165,3 +165,23 @@ main pre{max-width:100%}
 .quote{flex-wrap:wrap}
 .quote small{white-space:normal}
 .page .below{row-gap:10px}
+
+.offers{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.offers small{width:100%;color:var(--muted)}
+.offers .action,.catalog .offers .action{background:var(--soft);color:var(--accent);overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
+.offers .action:hover{text-decoration:underline}
+.audience-settings{margin-block:12px}
+.audience-settings summary{cursor:pointer}
+.audience-settings p{max-width:70ch;margin-block:8px}
+.sponsored-slot{margin-block:24px;color:var(--muted);max-width:100%;text-align:center}
+.sponsored-slot:has(ins[data-ad-status="unfilled"]),.sponsored-slot:has(ins[hidden]){display:none}
+
+.usefulness{border-top:1px solid var(--stroke);padding-top:16px;margin-top:16px;font-size:14px}
+.usefulness small{display:block;color:var(--muted);margin-top:7px;line-height:1.55}
+.vote-row,.vote-row>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vote-row{justify-content:space-between}
+.vote-row strong{font-weight:550}
+.usefulness .action,.audience-settings .action{min-height:44px;min-width:60px}
+.vote-comment{margin-top:12px}
+.vote-comment textarea{display:block;width:100%;margin:6px 0;padding:10px;font-size:16px;border:1px solid var(--stroke);border-radius:10px;background:var(--soft);color:var(--ink)}
+.usefulness [role=alert]{color:var(--accent);margin-top:8px}

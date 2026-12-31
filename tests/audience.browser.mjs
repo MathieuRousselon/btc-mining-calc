@@ -8,7 +8,7 @@ const server=process.env.TEST_PREVIEW?null:spawn(process.execPath,['node_modules
 let browser;
 try{
   if(server)await new Promise(r=>setTimeout(r,2000));
-  browser=await chromium.launch({channel:'chrome',headless:true});
+  browser=await chromium.launch({channel:'chrome',headless:!live});
   for(const [width,colorScheme] of [[390,'dark'],[1366,'light']]){
     const context=await browser.newContext({viewport:{width,height:860},colorScheme,locale:'fr-FR'});
     const p=await context.newPage();

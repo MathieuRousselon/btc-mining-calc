@@ -58,7 +58,7 @@ Le vote reste indépendant de la mesure. Oui transmet la réponse au salon Disco
 
 ### Tests
 
-`node tests/audience.browser.mjs` teste une compilation configurée avec un identifiant Umami et intercepte les formulaires et la collecte. Avec `TEST_PREVIEW` défini, il cible l’environnement distant. L’option `TEST_UMAMI=1` est réservée à l’URL de prévisualisation de monetisation et génère de véritables événements analytiques de test. Les formulaires restent simulés et les fausses demandes de pool ne sont jamais remontées à Umami.
+`node tests/audience.browser.mjs` teste une compilation configurée avec un identifiant Umami et intercepte les formulaires et la collecte. Avec `TEST_PREVIEW` défini, il cible l’environnement distant. L’option `TEST_UMAMI=1` est réservée à l’URL de prévisualisation de monetisation et ouvre Chrome avec une fenêtre pour générer de véritables événements analytiques de test. Vérifier la présence des identifiants de session et de visite dans la réponse, car Umami peut ignorer les robots même en renvoyant HTTP 200. Les formulaires restent simulés et les fausses demandes de pool ne sont jamais remontées à Umami.
 
 ## 3. AdSense et consentement
 

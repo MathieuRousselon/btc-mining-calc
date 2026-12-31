@@ -1,5 +1,6 @@
 'use client';
 
+import Usefulness from './Usefulness';
 import Offers from './Offers';
 import {measure, permitted} from '@/lib/measure';
 import { useState, useMemo, useEffect, useRef } from 'react';
@@ -230,11 +231,14 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
   const measured=useRef(0);
   useEffect(()=>{
     if(!valid || revision===measured.current || !permitted()) return;
+    function cancel(){if(!permitted())measured.current=revision;}
+    window.addEventListener('audience-choice',cancel);
     const timer=setTimeout(()=>{
+      if(measured.current===revision)return;
       measured.current=revision;
       measure('simulation',{machine:selectedAsic.id});
     },900);
-    return ()=>clearTimeout(timer);
+    return ()=>{clearTimeout(timer);window.removeEventListener('audience-choice',cancel);};
   },[revision, valid, selectedAsic.id]);
 
   const totalWatts = selectedAsic.powerWatts * quantity;
@@ -283,7 +287,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
         <FranceEnergySimulator onApply={(price,h)=>{setCustomKwhPrice(price/usdToEur);setHours(h);}}/></details>}
     </div>
   </details>;
-  const controls=<section className="panel stack">
+  const controls=<section className="panel stack" onChangeCapture={()=>{if(permitted()) setRevision(n=>n+1);}}>
     <h2>Votre installation</h2>
     <div className="pair">{coinSelect}{countrySelect}</div>
     {machineSelect}
@@ -348,6 +352,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
         {result.roiDays && result.roiDays>1460 ? <small>{classifyRoi(result.roiDays).label}</small>:null}
         {selectedCoin==='BTC' && result.roiDays && result.roiDays>days && days>0 ? <Link className="accent" href={dca}>Halving prévu avant amortissement →</Link>:null}
         {details}
+        {!map && <Usefulness key={params} simulation={params}/>}
       </div>
     </section>;
   const list=map && valid ? countries.map(c=>{
@@ -380,7 +385,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
     </section></main>;
   return <div id="calcul" className={view==="home"?"wrap page":undefined}>
     <div className="heading">{view==='home'?<h1>Simulateur de minage</h1>:<h2>Simulation avancée</h2>}{market}</div>
-    <div className="workspace" onChangeCapture={()=>{if(permitted()) setRevision(n=>n+1);}}>{controls}{results}</div>
+    <div className="workspace">{controls}{results}</div>
     <div className="below">
       {valid&&<Link href={'/carte?'+params}><Globe2/>Comparer les pays</Link>}
       <button disabled={!valid} onClick={copySimulation}><Copy/>Partager mes paramètres</button>

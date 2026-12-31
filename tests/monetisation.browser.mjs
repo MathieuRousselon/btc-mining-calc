@@ -45,7 +45,7 @@ try {
       assert.ok(!external.includes('pagead2.googlesyndication.com'));
       assert.deepEqual(await p.locator('.offers a').allTextContents(),['Voir l’offre · Happy Mining ↗','Voir l’offre · Mineshop ↗']);
       assert.equal(await p.locator('.offers a').first().getAttribute('rel'),'sponsored noopener noreferrer');
-      await p.locator('.audience-settings summary').click();
+      if(await p.getByText(/Modifier mon choix/).count())await p.getByText(/Modifier mon choix/).click();
       await p.getByRole('button',{name:'Accepter',exact:true}).click();
       await p.evaluate(()=>{
         window.consentCallback({cmpStatus:'loaded',eventStatus:'useractioncomplete',tcString:'test',vendor:{consents:{755:true}},purpose:{consents:{1:true,2:true,3:true,4:true,7:true,9:true,10:true}}},true);
@@ -56,7 +56,7 @@ try {
       await p.locator('.offers a').first().evaluate(a=>{a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click();});
       await p.waitForTimeout(400);
       assert.ok(events.some(e=>e.name==='machine_consultee'));
-      assert.ok(events.some(e=>e.name==='clic_affilie' && e.data.merchant==='happyMining'));
+      assert.ok(!events.some(e=>e.name==='clic_affilie'));
       assert.ok(events.some(e=>!e.name&&e.url==='/materiel'));
       assert.doesNotMatch(JSON.stringify(events),/hidden|private|invalid|price|kwh/);
       await p.getByText('Gérer mes consentements').click();
@@ -68,14 +68,14 @@ try {
     await p.waitForSelector('#calcul select');
     assert.equal(await p.locator('#calcul .offers a').count(),mock?2:0);
     if(mock){
-      await p.locator('.audience-settings summary').click();
+      if(await p.getByText(/Modifier mon choix/).count())await p.getByText(/Modifier mon choix/).click();
       await p.getByRole('button',{name:'Accepter',exact:true}).click();
       await p.locator('#calcul select').filter({has:p.locator('option[value="antminer-s21"]')}).selectOption('antminer-s21');
       await p.waitForTimeout(1400);
       assert.equal(await p.locator('#calcul .offers').count(),0);
       assert.equal(events.filter(e=>e.name==='simulation'&&e.data.machine==='antminer-s21').length,1);
     }else{
-      assert.equal(await p.locator('.offers,.sponsored-slot,.audience-settings').count(),0);
+      assert.equal(await p.locator('.offers,.sponsored-slot').count(),0);
       assert.deepEqual(external.filter(h=>/umami|inmobi|googlesyndication|doubleclick/.test(h)),[]);
     }
     assert.deepEqual(errors,[]);

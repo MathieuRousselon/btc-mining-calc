@@ -11,7 +11,7 @@
     "test:monetisation": "node tests/monetisation.browser.mjs",
     "test:browser": "node tests/audit.browser.mjs",
     "credits": "node scripts/budget.mjs",
-    "test": "node --test tests/monetisation.test.mjs tests/hosting.test.mjs tests/feedback.test.mjs tests/mining.test.mjs pool-service/registry.test.mjs"
+    "test": "node --test tests/audience.test.mjs tests/monetisation.test.mjs tests/hosting.test.mjs tests/feedback.test.mjs tests/mining.test.mjs pool-service/registry.test.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

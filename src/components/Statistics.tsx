@@ -1,31 +1,49 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {analyticsReady, chooseAnalytics, measure, permitted} from '@/lib/measure';
+import {analyticsReady, choice, chooseAnalytics, measure, permitted} from '@/lib/measure';
 
-export function Statistics() {
+function subscribe(refresh:()=>void){
+  window.addEventListener('storage',refresh);
+  window.addEventListener('audience-choice',refresh);
+  return ()=>{
+    window.removeEventListener('storage',refresh);
+    window.removeEventListener('audience-choice',refresh);
+  };
+}
+
+export function Statistics(){
   const path=usePathname();
+  const consent=useSyncExternalStore(subscribe,choice,()=>null);
   const last=useRef('');
-  const [status,setStatus]=useState('');
+  const [open,setOpen]=useState(false);
   useEffect(()=>{
-    if(permitted() && last.current!==path){last.current=path;measure();}
-  },[path]);
-  if(!analyticsReady) return null;
-  function choose(allow:boolean) {
-    const before=permitted();
-    const enabled=chooseAnalytics(allow);
-    if(enabled && !before){last.current=path;measure();}
-    window.dispatchEvent(new Event('audience-choice'));
-    setStatus(enabled?'Mesure activée.':'Mesure désactivée.');
+    if(consent!=='yes'){last.current='';return;}
+    if(last.current!==path){last.current=path;measure();}
+    const used=new Set<string>();
+    function useTool(event:Event){
+      if(!(event.target instanceof Element) || !event.target.matches('input,select') ||
+          !event.target.closest('#contenu') || event.target.closest('dialog,.usefulness'))return;
+      const tool=document.querySelector<HTMLElement>('[data-tool]')?.dataset.tool ||
+        (path==='/'?'simulateur':path.slice(1));
+      if(!used.has(tool)){used.add(tool);measure('outil_utilise',{outil:tool});}
+    }
+    document.addEventListener('change',useTool);
+    return ()=>document.removeEventListener('change',useTool);
+  },[path,consent]);
+  if(!analyticsReady || consent===null)return null;
+  function choose(allow:boolean){
+    chooseAnalytics(allow);
+    setOpen(false);
   }
-  return <details className="audience-settings" onToggle={()=>setStatus(permitted()?'Mesure activée.':'Mesure désactivée.')}>
-    <summary>Préférences de mesure d’audience</summary>
-    <p>Avec votre accord, Umami Cloud reçoit les pages vues, modèles consultés, simulations et clics rémunérés, sans vos paramètres de calcul. Votre accord expire après 180 jours. Vous pouvez le retirer ici à tout moment. <a className="underline" href="/mentions-legales">En savoir plus</a></p>
-    <button className="action" onClick={()=>choose(true)}>Accepter</button>{' '}
-    <button className="action" onClick={()=>choose(false)}>Refuser ou retirer</button>
-    <p role="status">{status}</p>
-  </details>;
+  return <section className="audience-settings" aria-label="Mesure d’audience">
+    {consent==='ask'||open ? <>
+      <p>Autoriser les statistiques facultatives avec Umami Cloud ? Elles couvrent les visites, pays, appareils, sources, pages, outils, machines, simulations et demandes de pool. Aucun montant ni commentaire n’est envoyé à Umami. Choix valable 180 jours, modifiable ici. <a className="underline" href="/mentions-legales">En savoir plus</a></p>
+      <button type="button" className="action" onClick={()=>choose(true)}>Accepter</button>{' '}
+      <button type="button" className="action" onClick={()=>choose(false)}>Refuser ou retirer</button>
+    </> : <button type="button" className="underline" onClick={()=>setOpen(true)}>Statistiques {consent==='yes'?'activées':'désactivées'} · Modifier mon choix</button>}
+  </section>;
 }
 
 // Une carte doit rester visible pendant une seconde avant de compter comme consultée.

@@ -2,7 +2,7 @@
 
 ## État par défaut
 
-La branche `monetisation` n’active ni annonce, ni collecte statistique, ni lien rémunéré. Les liens **Source** renvoient toujours aux références de prix, indépendamment des offres. Le calcul et le classement ne lisent pas le registre marchand. La branche de test garde le noindex et les pools fermées.
+La mesure nécessite un identifiant Umami et un consentement. Les annonces, les offres et les pools restent désactivées. Les liens **Source** renvoient toujours aux références de prix, indépendamment des offres. Le calcul et le classement ne lisent pas le registre marchand. La branche de test garde le noindex et les pools fermées.
 
 Les trois modules s’activent séparément. N’ajoutez aucun mot de passe, jeton d’administration, secret Discord ou clé API dans une variable `NEXT_PUBLIC_*`, le code du site ou une URL d’affiliation. Tous les identifiants ci-dessous sont publics. Dans Netlify, ouvrez le projet Hashuneo, puis **Project configuration → Environment variables**. Sélectionnez d’abord le contexte de la branche de test. Laissez les paramètres absents en production jusqu’à validation. Les variables publiques nécessitent une nouvelle compilation. Regroupez les changements pour éviter de multiplier les publications.
 
@@ -34,23 +34,31 @@ Les trois modules s’activent séparément. N’ajoutez aucun mot de passe, jet
 
 Les offres apparaissent sur la fiche et dans le simulateur, par ordre alphabétique du marchand. Le visiteur voit le caractère rémunéré avant de cliquer. Chaque lien s’ouvre dans un onglet séparé avec `rel="sponsored noopener noreferrer"`. N’utilisez pas les prix relevés du catalogue comme promesse de prix marchand.
 
-## 2. Mesure d’audience facultative
+## 2. Mesure d’audience Umami
 
-Le plan [Umami Cloud Hobby](https://umami.is/pricing) est gratuit dans la limite annoncée de 100 000 événements par mois lors de la préparation. Vérifiez le quota en vigueur avant activation. Il n’y a pas d’inscription automatique.
+La fonction `measure` appelle directement [l’API Umami Cloud](https://docs.umami.is/docs/api/sending-stats) après accord. Ne pas ajouter le script de suivi en parallèle. Le navigateur communique directement avec Umami, sans fonction Netlify intermédiaire. L’identifiant public `NEXT_PUBLIC_UMAMI_WEBSITE_ID` se configure sur Netlify au build, séparément par contexte. Pour arrêter la mesure, retirer cette variable puis recompiler.
 
-- Si vous choisissez ce prestataire, créez la propriété pour le site voulu et copiez uniquement son identifiant de site UUID dans `NEXT_PUBLIC_UMAMI_WEBSITE_ID`. Le tableau de bord reste privé sauf partage volontaire.
-- Le visiteur peut accepter ou retirer son accord en pied de page. Sans accord, avec le stockage bloqué, Do Not Track ou Global Privacy Control, aucune mesure n’est envoyée. L’accord est conservé localement 180 jours maximum. Retirer l’accord arrête les futurs envois. Il ne supprime pas rétroactivement les événements déjà reçus.
-- L’[API Umami](https://docs.umami.is/docs/api/sending-stats) reçoit les mesures directement du navigateur. Les événements ne passent pas par une fonction Netlify. Les ressources et les visites du site restent comptabilisées par Netlify.
-- Les chemins sont limités à une liste connue, les fiches pays regroupées sous `/pays`. Le code exclut paramètres, fragments, lien marchand, texte libre, budget et adresse de portefeuille. Le prestataire reçoit les données techniques nécessaires à la connexion, dont l’IP et le navigateur. Contrôlez ses conditions de traitement, la rétention, les transferts et les mentions de confidentialité avant activation.
+### Lire les statistiques
+
+Ouvrir [Umami Cloud](https://cloud.umami.is/), sélectionner Hashuneo et la période. Pour isoler le trafic de production, filtrer sur l’hôte `hashuneo.netlify.app`. Les mesures de la branche portent le tag `preview`. Le nombre de visiteurs est une estimation des navigateurs consentants. Les visites, pays et types d’appareils sont déterminés par Umami à partir de la requête. Les provenances inconnues ou absentes peuvent apparaître en accès direct.
 
 | Indicateur | Déclenchement |
 |---|---|
-| Pages vues et visites | Navigation après accord, sessions calculées par Umami |
-| `machine_consultee` | Au moins la moitié d’une carte visible pendant une seconde, au plus une fois par modèle et montage du catalogue |
-| `simulation` | Modification des commandes du simulateur principal suivie d’un résultat valide stabilisé pendant 900 ms. Les rafraîchissements réseau seuls ne comptent pas |
-| `clic_affilie` | Clic sur une offre rémunérée, avec les identifiants internes du modèle et du marchand |
+| Pages vues | Navigation après consentement. Les fiches pays sont regroupées sous `/pays` |
+| `machine_consultee` | Moitié de la fiche visible pendant une seconde, une fois par modèle et montage du catalogue |
+| `simulation` | Modification des commandes suivie d’un calcul valide stabilisé 900 ms. Regrouper les événements par `crypto` ou `machine` |
+| `outil_utilise` | Premier changement d’un champ d’un outil par écran. Regrouper par `outil` |
+| `demande_pool` | Confirmation du serveur après une demande réussie, sans son contenu |
 
-Les chiffres représentent les visiteurs consentants. Une carte visible indique une exposition, un clic ne prouve aucune vente. Seul le relevé du marchand confirme une commission.
+Le refus et le retrait sont disponibles en pied de page. Le choix reste local pendant 180 jours maximum. Le blocage du stockage, Do Not Track et Global Privacy Control désactivent la mesure. Aucun envoi rétroactif des interactions passées. Les URL partagées, chaînes de recherche, fragments, textes libres, prix, tarifs électriques et adresses de portefeuille sont exclus du contenu analytique. Seul un domaine de provenance public connu peut être inclus. Le prestataire reçoit les données techniques nécessaires à la connexion, dont l’adresse IP et le navigateur. La suppression d’un consentement arrête les futures mesures.
+
+### Votes
+
+Le vote reste indépendant de la mesure. Oui transmet la réponse au salon Discord privé. Non ouvre un champ facultatif puis le bouton d’envoi. Les chiffres, mentions et liens sont refusés dans ce champ. L’empreinte locale des paramètres évite de voter deux fois dans le même onglet et ne quitte pas le navigateur. Avec le stockage bloqué, seule la mémoire de la page est disponible. La limitation par instance de l’API ne constitue pas un système anti-fraude global.
+
+### Tests
+
+`node tests/audience.browser.mjs` teste une compilation configurée avec un identifiant Umami et intercepte les formulaires et la collecte. Avec `TEST_PREVIEW` défini, il cible l’environnement distant. L’option `TEST_UMAMI=1` est réservée à l’URL de prévisualisation de monetisation et génère de véritables événements analytiques de test. Les formulaires restent simulés et les fausses demandes de pool ne sont jamais remontées à Umami.
 
 ## 3. AdSense et consentement
 

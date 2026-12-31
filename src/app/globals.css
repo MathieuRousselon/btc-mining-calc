@@ -165,3 +165,13 @@ main pre{max-width:100%}
 .quote{flex-wrap:wrap}
 .quote small{white-space:normal}
 .page .below{row-gap:10px}
+
+.offers{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.offers small{width:100%;color:var(--muted)}
+.offers .action,.catalog .offers .action{background:var(--soft);color:var(--accent);overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
+.offers .action:hover{text-decoration:underline}
+.audience-settings{margin-block:12px}
+.audience-settings summary{cursor:pointer}
+.audience-settings p{max-width:70ch;margin-block:8px}
+.sponsored-slot{margin-block:24px;color:var(--muted);max-width:100%;text-align:center}
+.sponsored-slot:has(ins[data-ad-status="unfilled"]),.sponsored-slot:has(ins[hidden]){display:none}

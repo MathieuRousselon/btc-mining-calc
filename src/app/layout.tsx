@@ -1,3 +1,4 @@
+import Advertising from '@/components/Advertising';
 import Audience from '@/components/Audience';
 import { Preferences } from '@/components/Preferences';
 import type { Metadata } from 'next';
@@ -89,6 +90,7 @@ export default function RootLayout({
         <a className="skip" href="#contenu">Aller au contenu</a>
         <Navbar />
         <div className="flex-1" id="contenu" tabIndex={-1}>{children}</div>
+        <Advertising />
         <Footer />
         </Preferences>
         {platform === 'vercel' && <Audience />}

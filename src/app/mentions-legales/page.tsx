@@ -1,3 +1,5 @@
+import {adsReady} from '@/config/ads';
+import {analyticsReady} from '@/lib/measure';
 import { Metadata } from 'next';
 import { platform, SITE_CONFIG } from '@/config/brand';
 import {
@@ -61,6 +63,9 @@ export default function MentionsLegalesPage() {
           <p>Le thème et la devise sont mémorisés dans votre navigateur. Le simulateur fonctionne sans compte. {SITE_CONFIG.name} ne demande ni courriel, ni adresse de paiement, ni clé privée. Les simulations ne sont pas enregistrées dans une base de profils. Les liens partagés contiennent les paramètres de calcul en clair.</p>
           <p>Les avis et demandes de pool sont facultatifs. Seuls le sujet, le message et les options que vous choisissez sont transmis au salon Discord privé de l’administrateur pour améliorer le service. Les messages restent sur Discord jusqu’à suppression. Pour demander un retrait, utilisez le contact indiqué ci-dessus en précisant la date et le sujet du message.</p>
           {platform === 'vercel' && <p>Vercel Web Analytics sert à compter les visites et les pages vues. {SITE_CONFIG.name} retire les paramètres et les fragments des URL de page envoyées à cet outil. Les messages, les clics et les valeurs du simulateur ne sont pas envoyés comme événements. <a className="underline" href="https://vercel.com/docs/analytics/privacy-policy" rel="noreferrer">Données traitées par Vercel</a>.</p>}
+          <p>Les éventuels liens « Voir l’offre » sont rémunérés et signalés sur place. Les marchands peuvent verser une commission après un achat. Leurs conditions s’appliquent après le clic. Les commissions ne modifient ni les calculs, ni les prix de référence, ni le classement du matériel.</p>
+          {analyticsReady && <p>Avec votre accord, Umami Cloud mesure les visites, les fiches visibles, les simulations et les clics rémunérés. Aucune valeur de calcul, chaîne de recherche ou adresse de portefeuille n’est envoyée. Le prestataire reçoit les données techniques de connexion, dont l’adresse IP et le navigateur. Vous pouvez retirer votre accord en pied de page. <a className="underline" href="https://umami.is/privacy">Confidentialité Umami</a>.</p>}
+          {adsReady && <p>InMobi CMP recueille vos choix pour Google AdSense. Après accord, Google peut utiliser des traceurs pour sélectionner et mesurer la publicité. Modifiez ou retirez votre accord à tout moment via « Gérer mes consentements » en pied de page. <a className="underline" href="https://policies.google.com/technologies/partner-sites">Utilisation des données par Google</a>.</p>}
           <p>Les requêtes web peuvent néanmoins inclure une adresse IP et des paramètres dans les journaux techniques de l’hébergeur. Les sites externes appliquent leurs propres règles.</p>
           <p>Le site ne reçoit ni ne redistribue les récompenses. Une connexion de minage nécessite une adresse publique de destination. Les transactions inscrites sur une blockchain publique sont consultables par tous. Ne communiquez jamais de phrase de récupération.</p>
         </section>

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import Offers from './Offers';
+import {measure, permitted} from '@/lib/measure';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { AsicMiner, CoinId, CountryData, NetworkData, TariffType } from '@/types/mining';
 import { COINS } from '@/data/coins';
@@ -223,6 +225,18 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
     try{await navigator.clipboard.writeText(record);setShare('Copie datée enregistrée dans le presse-papiers');}
     catch{setShare(record);}
   };
+  // Un changement volontaire suivi d'un résultat valide, jamais le rendu initial ou le rafraîchissement des cours.
+  const [revision,setRevision]=useState(0);
+  const measured=useRef(0);
+  useEffect(()=>{
+    if(!valid || revision===measured.current || !permitted()) return;
+    const timer=setTimeout(()=>{
+      measured.current=revision;
+      measure('simulation',{machine:selectedAsic.id});
+    },900);
+    return ()=>clearTimeout(timer);
+  },[revision, valid, selectedAsic.id]);
+
   const totalWatts = selectedAsic.powerWatts * quantity;
 
 
@@ -273,6 +287,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
     <h2>Votre installation</h2>
     <div className="pair">{coinSelect}{countrySelect}</div>
     {machineSelect}
+    <Offers machine={selectedAsic}/>
     <div className="spec">{selectedAsic.hashrate.toLocaleString('fr-FR')} {coinConfig.hashrateUnit} <span>·</span> {selectedAsic.powerWatts.toLocaleString('fr-FR')} W <span>·</span> {coinConfig.algorithm}
       <Link href="/materiel">Comparer <ArrowUpRight/></Link>
     </div>
@@ -365,7 +380,7 @@ function Calculator({ asics, countries, network:liveNetwork, view }: Props) {
     </section></main>;
   return <div id="calcul" className={view==="home"?"wrap page":undefined}>
     <div className="heading">{view==='home'?<h1>Simulateur de minage</h1>:<h2>Simulation avancée</h2>}{market}</div>
-    <div className="workspace">{controls}{results}</div>
+    <div className="workspace" onChangeCapture={()=>{if(permitted()) setRevision(n=>n+1);}}>{controls}{results}</div>
     <div className="below">
       {valid&&<Link href={'/carte?'+params}><Globe2/>Comparer les pays</Link>}
       <button disabled={!valid} onClick={copySimulation}><Copy/>Partager mes paramètres</button>

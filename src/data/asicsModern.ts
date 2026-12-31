@@ -25,6 +25,6 @@ export const MODERN_ASICS_SHA256: ModernAsicItem[] = machines
     category: a.powerWatts > 1000 ? 'industrial' : a.powerWatts > 100 ? 'home_quiet' : 'home_solo',
     algorithm: 'SHA-256', hashrateTH: a.hashrate, powerWatts: a.powerWatts,
     noiseDb: a.noiseDb ?? null, estimatedPriceUSD: a.priceUSD, verifiedAt: a.priceDate,
-    officialUrl: a.affiliateUrl,
+    officialUrl: a.priceSourceUrl,
     notes: [a.priceKind, a.priceSource, a.priceDate, a.priceNote].filter(Boolean).join(' · '),
   }));
